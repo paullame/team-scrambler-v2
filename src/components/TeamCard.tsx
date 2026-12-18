@@ -43,10 +43,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
   // ── Drag-and-drop ────────────────────────────────────────────────────────
 
   function handleDragStart(e: React.DragEvent, memberId: string) {
-    e.dataTransfer.setData(
-      "text/plain",
-      JSON.stringify({ memberId, fromTeamId: team.id }),
-    );
+    e.dataTransfer.setData("text/plain", JSON.stringify({ memberId, fromTeamId: team.id }));
     e.dataTransfer.effectAllowed = "move";
   }
 
@@ -67,9 +64,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
     e.preventDefault();
     setIsDragOver(false);
     try {
-      const { memberId, fromTeamId } = JSON.parse(
-        e.dataTransfer.getData("text/plain"),
-      ) as { memberId: string; fromTeamId: string };
+      const { memberId, fromTeamId } = JSON.parse(e.dataTransfer.getData("text/plain")) as { memberId: string; fromTeamId: string };
       if (fromTeamId === team.id) return; // no-op: same team
       onMoveMember(memberId, fromTeamId, team.id);
     } catch {
@@ -103,33 +98,31 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
             {team.emoji}
           </button>
 
-          {editingName !== null
-            ? (
-              <input
-                ref={inputRef}
-                type="text"
-                className="input input-sm input-bordered font-bold text-base w-full max-w-48"
-                value={editingName}
-                onChange={(e) => setEditingName(e.target.value)}
-                onBlur={commitName}
-                onKeyDown={handleNameKeyDown}
-                aria-label={`Rename ${team.name}`}
-                name={`team-name-${team.id}`}
-                autoComplete="off"
-              />
-            )
-            : (
-              <h2 className="card-title text-base min-w-0">
-                <button
-                  type="button"
-                  className="truncate text-start hover:underline hover:decoration-dotted focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
-                  title="Rename team"
-                  onClick={startEditing}
-                >
-                  {team.name}
-                </button>
-              </h2>
-            )}
+          {editingName !== null ? (
+            <input
+              ref={inputRef}
+              type="text"
+              className="input input-sm input-bordered font-bold text-base w-full max-w-48"
+              value={editingName}
+              onChange={(e) => setEditingName(e.target.value)}
+              onBlur={commitName}
+              onKeyDown={handleNameKeyDown}
+              aria-label={`Rename ${team.name}`}
+              name={`team-name-${team.id}`}
+              autoComplete="off"
+            />
+          ) : (
+            <h2 className="card-title text-base min-w-0">
+              <button
+                type="button"
+                className="truncate text-start hover:underline hover:decoration-dotted focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
+                title="Rename team"
+                onClick={startEditing}
+              >
+                {team.name}
+              </button>
+            </h2>
+          )}
 
           <span className="text-xs opacity-40 ms-auto shrink-0">
             {team.members.length} member{team.members.length !== 1 ? "s" : ""}
@@ -160,9 +153,13 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
                     }}
                   >
                     <option value="">Move…</option>
-                    {availableTeams.filter((candidate) => candidate.id !== team.id).map((candidate) => (
-                      <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
-                    ))}
+                    {availableTeams
+                      .filter((candidate) => candidate.id !== team.id)
+                      .map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          {candidate.name}
+                        </option>
+                      ))}
                   </select>
                 </label>
               )}
@@ -175,18 +172,12 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
           <div className="flex flex-col gap-1.5 pt-1">
             {team.metrics.map((m) => (
               <div key={m.key} className="flex flex-col gap-1">
-                <span className="text-xs opacity-50 uppercase tracking-wide">
-                  {m.label}
-                </span>
+                <span className="text-xs opacity-50 uppercase tracking-wide">{m.label}</span>
                 <div className="flex flex-wrap gap-1">
                   {Object.entries(m.ratios)
                     .sort(([, a], [, b]) => b - a)
                     .map(([val, ratio]) => (
-                      <span
-                        key={val}
-                        className="badge badge-ghost badge-sm"
-                        title={`${m.counts[val]} / ${team.members.length}`}
-                      >
+                      <span key={val} className="badge badge-ghost badge-sm" title={`${m.counts[val]} / ${team.members.length}`}>
                         {val} {Math.round(ratio * 100)}%
                       </span>
                     ))}

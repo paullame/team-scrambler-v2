@@ -33,11 +33,7 @@ function displayValues(field: CriteriaField): Map<string, string> {
   return new Map(field.values.map((value) => [normalizeCriterionValue(value), value.trim()]));
 }
 
-export function computeMetrics(
-  members: Participant[],
-  criteria: CriteriaField[],
-  balanceCriteria: string[],
-): CriterionDistribution[] {
+export function computeMetrics(members: Participant[], criteria: CriteriaField[], balanceCriteria: string[]): CriterionDistribution[] {
   return criteria
     .filter((criterion) => balanceCriteria.includes(criterion.key))
     .map((criterion) => {
@@ -134,10 +130,7 @@ function scoreRatio(
     if (count < nonEmptyTeams) limited = true;
     let actualMad = 0;
     for (const team of teams) {
-      const teamCount = team.members.reduce(
-        (sum, participant) => sum + Number(normalizeCriterionValue(participant.criteria[key]) === value),
-        0,
-      );
+      const teamCount = team.members.reduce((sum, participant) => sum + Number(normalizeCriterionValue(participant.criteria[key]) === value), 0);
       actualMad += Math.abs((team.members.length > 0 ? teamCount / team.members.length : 0) - globalRatio);
     }
     actualMad /= teams.length;
@@ -168,12 +161,7 @@ function scoreDiversity(key: string, label: string, teams: Team[], distinctValue
   return { key, label, mode: "diversity", score: Math.min(1, Math.max(0, rawScore)), limited };
 }
 
-export function scramble(
-  participants: Participant[],
-  criteria: CriteriaField[],
-  config: ScramblerConfig,
-  seed = createRandomSeed(),
-): Team[] {
+export function scramble(participants: Participant[], criteria: CriteriaField[], config: ScramblerConfig, seed = createRandomSeed()): Team[] {
   if (participants.length === 0) return [];
   const configuredValue = config.mode === "teamCount" ? config.teamCount : config.teamSize;
   const safeValue = Number.isFinite(configuredValue) ? Math.max(1, Math.floor(configuredValue)) : 1;
@@ -194,9 +182,8 @@ export function scramble(
       if (value) globalCounts[key][value] = (globalCounts[key][value] ?? 0) + 1;
     }
   }
-  const teamCounts: Array<Record<string, Record<string, number>>> = Array.from(
-    { length: teamCount },
-    () => Object.fromEntries(config.balanceCriteria.map((key) => [key, {}])),
+  const teamCounts: Array<Record<string, Record<string, number>>> = Array.from({ length: teamCount }, () =>
+    Object.fromEntries(config.balanceCriteria.map((key) => [key, {}])),
   );
 
   for (const participant of shuffled(participants, seed)) {

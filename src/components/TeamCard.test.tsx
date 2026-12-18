@@ -175,7 +175,7 @@ describe("TeamCard", () => {
     expect(() =>
       fireEvent.drop(container.firstChild as HTMLElement, {
         dataTransfer: { getData: () => "{{invalid" },
-      })
+      }),
     ).not.toThrow();
     expect(onMoveMember).not.toHaveBeenCalled();
   });

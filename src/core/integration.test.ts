@@ -128,7 +128,7 @@ Person8,L8`;
   const teams1 = scramble(parsed.people, parsed.criteria, config1);
   expect(teams1.length).toEqual(4);
   let totalCount = 0;
-  teams1.forEach((t) => totalCount += t.members.length);
+  teams1.forEach((t) => (totalCount += t.members.length));
   expect(totalCount).toEqual(8);
 
   // Scenario 2: teamSize mode: ~2 per team (so 4 teams)
@@ -230,7 +230,7 @@ Bob,B`);
   });
 
   // Rename first team
-  teams = teams.map((t) => t.id === teams[0].id ? { ...t, name: "Alpha Squad" } : t);
+  teams = teams.map((t) => (t.id === teams[0].id ? { ...t, name: "Alpha Squad" } : t));
 
   expect(teams[0].name).toEqual("Alpha Squad");
 

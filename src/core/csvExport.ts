@@ -9,12 +9,6 @@ function escapeCsvCell(value: string): string {
 export function createTeamsCsv(teams: Team[], criteria: CriteriaField[]): string {
   const criteriaKeys = criteria.map((criterion) => criterion.key);
   const headers = ["name", ...criteriaKeys, "team"];
-  const rows = teams.flatMap((team) =>
-    team.members.map((member) => [
-      member.displayName,
-      ...criteriaKeys.map((key) => member.criteria[key] ?? ""),
-      team.name,
-    ])
-  );
+  const rows = teams.flatMap((team) => team.members.map((member) => [member.displayName, ...criteriaKeys.map((key) => member.criteria[key] ?? ""), team.name]));
   return [headers, ...rows].map((row) => row.map(escapeCsvCell).join(",")).join("\n");
 }

@@ -101,65 +101,47 @@ describe("QualityBanner", () => {
   // ── Colour thresholds ─────────────────────────────────────────────────────
 
   it("score >= 0.8 applies success colour class", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.85, criteria: [{ ...ratioCriterion, score: 0.85 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.85, criteria: [{ ...ratioCriterion, score: 0.85 }] })} />);
     expect(container.querySelector(".text-success")).not.toBeNull();
   });
 
   it("score exactly 0.8 applies success colour class (inclusive boundary)", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.8, criteria: [{ ...ratioCriterion, score: 0.8 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.8, criteria: [{ ...ratioCriterion, score: 0.8 }] })} />);
     expect(container.querySelector(".text-success")).not.toBeNull();
   });
 
   it("score 0.55–0.79 applies warning colour class", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.7, criteria: [{ ...ratioCriterion, score: 0.7 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.7, criteria: [{ ...ratioCriterion, score: 0.7 }] })} />);
     expect(container.querySelector(".text-warning")).not.toBeNull();
   });
 
   it("score exactly 0.55 applies warning colour class (inclusive boundary)", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.55, criteria: [{ ...ratioCriterion, score: 0.55 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.55, criteria: [{ ...ratioCriterion, score: 0.55 }] })} />);
     expect(container.querySelector(".text-warning")).not.toBeNull();
   });
 
   it("score < 0.55 applies error colour class", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.3, criteria: [{ ...ratioCriterion, score: 0.3 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.3, criteria: [{ ...ratioCriterion, score: 0.3 }] })} />);
     expect(container.querySelector(".text-error")).not.toBeNull();
   });
 
   it("score exactly 0.54 applies error colour class (just below warning boundary)", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ overall: 0.54, criteria: [{ ...ratioCriterion, score: 0.54 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ overall: 0.54, criteria: [{ ...ratioCriterion, score: 0.54 }] })} />);
     expect(container.querySelector(".text-error")).not.toBeNull();
   });
 
   it("progress bar uses success class at score >= 0.8", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.9 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.9 }] })} />);
     expect(container.querySelector(".progress-success")).not.toBeNull();
   });
 
   it("progress bar uses warning class at score in [0.55, 0.8)", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.65 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.65 }] })} />);
     expect(container.querySelector(".progress-warning")).not.toBeNull();
   });
 
   it("progress bar uses error class at score < 0.55", () => {
-    const { container } = render(
-      <QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.4 }] })} />,
-    );
+    const { container } = render(<QualityBanner quality={makeQuality({ criteria: [{ ...ratioCriterion, score: 0.4 }] })} />);
     expect(container.querySelector(".progress-error")).not.toBeNull();
   });
 });

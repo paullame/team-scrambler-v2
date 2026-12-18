@@ -37,9 +37,7 @@ export function createTestTeam(overrides: Partial<Team> = {}): Team {
 /**
  * Create a test CriteriaField with sensible defaults.
  */
-export function createTestCriteriaField(
-  overrides: Partial<CriteriaField> = {},
-): CriteriaField {
+export function createTestCriteriaField(overrides: Partial<CriteriaField> = {}): CriteriaField {
   return {
     key: "test_criteria",
     label: "Test Criteria",
@@ -52,9 +50,7 @@ export function createTestCriteriaField(
  * Create a balanced test population for scramble testing.
  * Default: 20 people (10F/10M, 4 entities: MKT, OPS, HR, ENG).
  */
-export function createBalancedTestPopulation(
-  count: number = 20,
-): { people: Person[]; criteria: CriteriaField[] } {
+export function createBalancedTestPopulation(count: number = 20): { people: Person[]; criteria: CriteriaField[] } {
   const genders = ["Female", "Male"];
   const entities = ["MKT", "OPS", "HR", "ENG"];
 

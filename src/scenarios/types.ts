@@ -22,11 +22,5 @@ export interface ScenarioDefinition<K extends string, C, R> {
   id: K;
   label: string;
   validate(participants: Participant[], criteria: CriteriaField[], config: C): string[];
-  generate(
-    participants: Participant[],
-    criteria: CriteriaField[],
-    config: C,
-    seed: number,
-    participantRevision: number,
-  ): ScenarioRun<K, C, R>;
+  generate(participants: Participant[], criteria: CriteriaField[], config: C, seed: number, participantRevision: number): ScenarioRun<K, C, R>;
 }

@@ -85,7 +85,7 @@ export function useAppState() {
   }
 
   function handleRename(teamId: string, name: string) {
-    updateTeams((current) => current.map((team) => team.id === teamId ? { ...team, name } : team));
+    updateTeams((current) => current.map((team) => (team.id === teamId ? { ...team, name } : team)));
   }
 
   function handleCycleEmoji(teamId: string) {
@@ -94,7 +94,7 @@ export function useAppState() {
         if (team.id !== teamId) return team;
         const index = TEAM_EMOJIS.indexOf(team.emoji);
         return { ...team, emoji: TEAM_EMOJIS[(index + 1) % TEAM_EMOJIS.length] };
-      })
+      }),
     );
   }
 

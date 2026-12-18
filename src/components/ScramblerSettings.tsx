@@ -8,24 +8,19 @@ interface Props {
   onChange: (config: ScramblerConfig) => void;
 }
 
-export function ScramblerSettings(
-  { config, criteria, peopleCount, onChange }: Props,
-) {
-  function set<K extends keyof ScramblerConfig>(
-    key: K,
-    value: ScramblerConfig[K],
-  ) {
+function positiveInteger(value: string): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.max(1, Math.floor(parsed)) : 1;
+}
+
+export function ScramblerSettings({ config, criteria, peopleCount, onChange }: Props) {
+  function set<K extends keyof ScramblerConfig>(key: K, value: ScramblerConfig[K]) {
     onChange({ ...config, [key]: value });
   }
 
   function toggleCriterion(key: string) {
     const next = config.balanceCriteria.includes(key) ? config.balanceCriteria.filter((k) => k !== key) : [...config.balanceCriteria, key];
     set("balanceCriteria", next);
-  }
-
-  function positiveInteger(value: string): number {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? Math.max(1, Math.floor(parsed)) : 1;
   }
 
   // Derived preview
@@ -74,45 +69,43 @@ export function ScramblerSettings(
           </fieldset>
 
           <div className="flex items-center gap-3">
-            {config.mode === "teamCount"
-              ? (
-                <>
-                  <label className="text-sm min-w-24" htmlFor="team-count">
-                    Teams
-                  </label>
-                  <input
-                    id="team-count"
-                    type="number"
-                    name="team-count"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    className="input input-sm input-bordered w-24"
-                    min={1}
-                    max={peopleCount || 100}
-                    value={config.teamCount}
-                    onChange={(e) => set("teamCount", positiveInteger(e.target.value))}
-                  />
-                </>
-              )
-              : (
-                <>
-                  <label className="text-sm min-w-24" htmlFor="team-size">
-                    People / team
-                  </label>
-                  <input
-                    id="team-size"
-                    type="number"
-                    name="team-size"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    className="input input-sm input-bordered w-24"
-                    min={1}
-                    max={peopleCount || 100}
-                    value={config.teamSize}
-                    onChange={(e) => set("teamSize", positiveInteger(e.target.value))}
-                  />
-                </>
-              )}
+            {config.mode === "teamCount" ? (
+              <>
+                <label className="text-sm min-w-24" htmlFor="team-count">
+                  Teams
+                </label>
+                <input
+                  id="team-count"
+                  type="number"
+                  name="team-count"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="input input-sm input-bordered w-24"
+                  min={1}
+                  max={peopleCount || 100}
+                  value={config.teamCount}
+                  onChange={(e) => set("teamCount", positiveInteger(e.target.value))}
+                />
+              </>
+            ) : (
+              <>
+                <label className="text-sm min-w-24" htmlFor="team-size">
+                  People / team
+                </label>
+                <input
+                  id="team-size"
+                  type="number"
+                  name="team-size"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  className="input input-sm input-bordered w-24"
+                  min={1}
+                  max={peopleCount || 100}
+                  value={config.teamSize}
+                  onChange={(e) => set("teamSize", positiveInteger(e.target.value))}
+                />
+              </>
+            )}
             {preview && <span className="text-sm opacity-50">{preview}</span>}
           </div>
         </div>
@@ -124,10 +117,7 @@ export function ScramblerSettings(
               <legend className="text-sm font-medium opacity-70 mb-2">Balance By</legend>
               <div className="flex flex-wrap gap-x-6 gap-y-2">
                 {criteria.map((c) => (
-                  <label
-                    key={c.key}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
+                  <label key={c.key} className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       name="balance-criteria"
