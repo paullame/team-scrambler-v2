@@ -9,6 +9,10 @@ interface Props {
   onChange: (people: Participant[]) => void;
 }
 
+function cellValue(person: Participant, key: string) {
+  return key === "displayName" ? person.displayName : (person.criteria[key] ?? "");
+}
+
 export function PeopleTable({ people, criteria, onChange }: Props) {
   const { sorted, sortKey, sortDir, handleSort } = useTableSort(people, criteria);
   const {
@@ -28,30 +32,26 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
   } = useTableEdit(people, criteria, onChange);
 
   function sortIcon(key: string) {
-    if (sortKey !== key) return <span className="opacity-40 ml-1" aria-hidden="true">↕</span>;
-    return <span className="ml-1" aria-hidden="true">{sortDir === "asc" ? "↑" : "↓"}</span>;
+    if (sortKey !== key)
+      return (
+        <span className="opacity-40 ml-1" aria-hidden="true">
+          ↕
+        </span>
+      );
+    return (
+      <span className="ml-1" aria-hidden="true">
+        {sortDir === "asc" ? "↑" : "↓"}
+      </span>
+    );
   }
 
   // ── Column definitions ────────────────────────────────────────────────────
 
-  const columns = [
-    { key: "displayName", label: "Name" },
-    ...criteria.map((c) => ({ key: c.key, label: c.label })),
-  ];
+  const columns = [{ key: "displayName", label: "Name" }, ...criteria.map((c) => ({ key: c.key, label: c.label }))];
 
   // ── Render helpers ────────────────────────────────────────────────────────
 
-  function cellValue(person: Participant, key: string) {
-    return key === "displayName" ? person.displayName : person.criteria[key] ?? "";
-  }
-
-  function renderInput(
-    key: string,
-    label: string,
-    value: string,
-    onChange: (v: string) => void,
-    autoFocus = false,
-  ) {
+  function renderInput(key: string, label: string, value: string, onValueChange: (v: string) => void, autoFocus = false) {
     const field = criteria.find((c) => c.key === key);
     // If the criterion has a small known value set, use a datalist.
     const listId = field && field.values.length > 0 ? `dl-${key}` : undefined;
@@ -65,14 +65,16 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
           value={value}
           autoFocus={autoFocus}
           list={listId}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onValueChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") cancelEdit();
           }}
         />
         {listId && (
           <datalist id={listId}>
-            {field!.values.map((v) => <option key={v} value={v} />)}
+            {field!.values.map((v) => (
+              <option key={v} value={v} />
+            ))}
           </datalist>
         )}
       </>
@@ -89,12 +91,7 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
           <thead>
             <tr>
               {columns.map(({ key, label }) => (
-                <th
-                  key={key}
-                  scope="col"
-                  className="whitespace-nowrap"
-                  aria-sort={sortKey === key ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
-                >
+                <th key={key} scope="col" className="whitespace-nowrap" aria-sort={sortKey === key ? (sortDir === "asc" ? "ascending" : "descending") : "none"}>
                   <button
                     type="button"
                     className="flex items-center font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
@@ -117,71 +114,56 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
               const isEditing = editId === person.id;
               return (
                 <tr key={person.id} className="content-auto">
-                  {isEditing && editDraft
-                    ? (
-                      <>
-                        {columns.map(({ key, label }, i) => (
-                          <td key={key}>
-                            {renderInput(
-                              key,
-                              `${label} for ${person.displayName}`,
-                              key === "displayName" ? editDraft.displayName : (editDraft.criteria[key] ?? ""),
-                              (v) => setDraftField(key, v),
-                              i === 0,
-                            )}
-                          </td>
-                        ))}
-                        <td className="text-right whitespace-nowrap">
-                          <div className="flex gap-1 justify-end">
-                            <button
-                              type="button"
-                              className="btn btn-xs btn-success"
-                              onClick={commitEdit}
-                            >
-                              Save
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-xs btn-ghost"
-                              onClick={cancelEdit}
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                  {isEditing && editDraft ? (
+                    <>
+                      {columns.map(({ key, label }, i) => (
+                        <td key={key}>
+                          {renderInput(
+                            key,
+                            `${label} for ${person.displayName}`,
+                            key === "displayName" ? editDraft.displayName : (editDraft.criteria[key] ?? ""),
+                            (v) => setDraftField(key, v),
+                            i === 0,
+                          )}
                         </td>
-                      </>
-                    )
-                    : (
-                      <>
-                        {columns.map(({ key }) => (
-                          <td key={key} className={`${key === "displayName" ? "font-medium" : ""} break-words max-w-64`}>
-                            {cellValue(person, key)}
-                          </td>
-                        ))}
-                        <td className="text-right whitespace-nowrap">
-                          <div className="flex gap-1 justify-end">
-                            <button
-                              type="button"
-                              className="btn btn-xs btn-ghost"
-                              onClick={() => startEdit(person)}
-                              aria-label="Edit row"
-                            >
-                              <Pencil className="size-3.5" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-xs btn-ghost text-error"
-                              onClick={() => {
-                                if (globalThis.confirm(`Delete ${person.displayName}?`)) deletePerson(person.id);
-                              }}
-                              aria-label="Delete row"
-                            >
-                              <Trash2 className="size-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
+                      ))}
+                      <td className="text-right whitespace-nowrap">
+                        <div className="flex gap-1 justify-end">
+                          <button type="button" className="btn btn-xs btn-success" onClick={commitEdit}>
+                            Save
+                          </button>
+                          <button type="button" className="btn btn-xs btn-ghost" onClick={cancelEdit}>
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      {columns.map(({ key }) => (
+                        <td key={key} className={`${key === "displayName" ? "font-medium" : ""} break-words max-w-64`}>
+                          {cellValue(person, key)}
                         </td>
-                      </>
-                    )}
+                      ))}
+                      <td className="text-right whitespace-nowrap">
+                        <div className="flex gap-1 justify-end">
+                          <button type="button" className="btn btn-xs btn-ghost" onClick={() => startEdit(person)} aria-label="Edit row">
+                            <Pencil className="size-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost text-error"
+                            onClick={() => {
+                              if (globalThis.confirm(`Delete ${person.displayName}?`)) deletePerson(person.id);
+                            }}
+                            aria-label="Delete row"
+                          >
+                            <Trash2 className="size-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </>
+                  )}
                 </tr>
               );
             })}
@@ -202,19 +184,10 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
                 ))}
                 <td className="text-right whitespace-nowrap">
                   <div className="flex gap-1 justify-end">
-                    <button
-                      type="button"
-                      className="btn btn-xs btn-success"
-                      onClick={commitAdd}
-                      disabled={!newDraft.displayName.trim()}
-                    >
+                    <button type="button" className="btn btn-xs btn-success" onClick={commitAdd} disabled={!newDraft.displayName.trim()}>
                       Add
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn-xs btn-ghost"
-                      onClick={cancelAdd}
-                    >
+                    <button type="button" className="btn btn-xs btn-ghost" onClick={cancelAdd}>
                       Cancel
                     </button>
                   </div>

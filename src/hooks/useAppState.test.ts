@@ -93,7 +93,7 @@ it("useAppState – Team operation: rename updates team name", () => {
     balanceCriteria: [],
   });
 
-  const renamed = teams.map((t) => t.id === teams[0].id ? { ...t, name: "New Name" } : t);
+  const renamed = teams.map((t) => (t.id === teams[0].id ? { ...t, name: "New Name" } : t));
 
   expect(renamed[0].name).toEqual("New Name");
   expect(renamed[1].name).toEqual(teams[1].name); // Should be unchanged

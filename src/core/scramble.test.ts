@@ -7,10 +7,7 @@ import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
 // Fixtures
 // ---------------------------------------------------------------------------
 
-function makePerson(
-  displayName: string,
-  criteria: Record<string, string> = {},
-): Person {
+function makePerson(displayName: string, criteria: Record<string, string> = {}): Person {
   return { id: crypto.randomUUID(), displayName, criteria };
 }
 
@@ -19,9 +16,7 @@ const CRITERIA: CriteriaField[] = [
   { key: "entity", label: "Entity", values: ["HR", "IT", "MKT", "OPS"] },
 ];
 
-function makeConfig(
-  overrides: Partial<ScramblerConfig> = {},
-): ScramblerConfig {
+function makeConfig(overrides: Partial<ScramblerConfig> = {}): ScramblerConfig {
   return {
     mode: "teamCount",
     teamCount: 4,
@@ -71,21 +66,13 @@ it("scramble – correct number of teams (teamCount mode)", () => {
 
 it("scramble – correct number of teams (teamSize mode)", () => {
   // 20 people / size 5 = 4 teams
-  const teams = scramble(
-    PEOPLE,
-    CRITERIA,
-    makeConfig({ mode: "teamSize", teamSize: 5 }),
-  );
+  const teams = scramble(PEOPLE, CRITERIA, makeConfig({ mode: "teamSize", teamSize: 5 }));
   expect(teams.length).toEqual(4);
 });
 
 it("scramble – teamSize rounds up team count", () => {
   // 20 people / size 6 = ceil(20/6) = 4 teams
-  const teams = scramble(
-    PEOPLE,
-    CRITERIA,
-    makeConfig({ mode: "teamSize", teamSize: 6 }),
-  );
+  const teams = scramble(PEOPLE, CRITERIA, makeConfig({ mode: "teamSize", teamSize: 6 }));
   expect(teams.length).toEqual(4);
 });
 
@@ -123,11 +110,7 @@ it("scramble – teamCount capped at people count", () => {
 });
 
 it("scramble – single person produces one team", () => {
-  const teams = scramble(
-    [PEOPLE[0]],
-    CRITERIA,
-    makeConfig({ teamCount: 4 }),
-  );
+  const teams = scramble([PEOPLE[0]], CRITERIA, makeConfig({ teamCount: 4 }));
   expect(teams.length).toEqual(1);
   expect(teams[0].members.length).toEqual(1);
 });
@@ -152,11 +135,7 @@ it("scramble – teams are named 'Team 1', 'Team 2', …", () => {
 // ---------------------------------------------------------------------------
 
 it("scramble – metrics generated for balanced criteria only", () => {
-  const teams = scramble(
-    PEOPLE,
-    CRITERIA,
-    makeConfig({ balanceCriteria: ["gender"] }),
-  );
+  const teams = scramble(PEOPLE, CRITERIA, makeConfig({ balanceCriteria: ["gender"] }));
   for (const team of teams) {
     expect(team.metrics.length).toEqual(1);
     expect(team.metrics[0].key).toEqual("gender");
@@ -181,11 +160,7 @@ it("scramble – metrics counts sum to team size", () => {
 });
 
 it("scramble – no metrics when balanceCriteria is empty", () => {
-  const teams = scramble(
-    PEOPLE,
-    CRITERIA,
-    makeConfig({ balanceCriteria: [] }),
-  );
+  const teams = scramble(PEOPLE, CRITERIA, makeConfig({ balanceCriteria: [] }));
   for (const team of teams) {
     expect(team.metrics).toEqual([]);
   }
@@ -309,9 +284,7 @@ it("computeMetrics – ratios equal count / team size", () => {
 });
 
 it("computeMetrics – only criteria in balanceCriteria are returned", () => {
-  const members: Person[] = [
-    makeMember("A", { gender: "female", entity: "HR" }),
-  ];
+  const members: Person[] = [makeMember("A", { gender: "female", entity: "HR" })];
   const criteria: CriteriaField[] = [
     { key: "gender", label: "Gender", values: ["female"] },
     { key: "entity", label: "Entity", values: ["HR"] },
@@ -342,10 +315,7 @@ it("computeMetrics – criterion key absent from balanceCriteria is silently exc
 });
 
 it("computeMetrics – members with empty-string criteria value are not counted", () => {
-  const members: Person[] = [
-    makeMember("A", { gender: "" }),
-    makeMember("B", { gender: "female" }),
-  ];
+  const members: Person[] = [makeMember("A", { gender: "" }), makeMember("B", { gender: "female" })];
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female"] }];
   const [dist] = computeMetrics(members, criteria, ["gender"]);
   // Empty string should be skipped
@@ -480,11 +450,7 @@ it("scramble – two-criteria balance preserves all global counts", () => {
 // ---------------------------------------------------------------------------
 
 it("computeMetrics – createTestTeam with pre-set members", () => {
-  const members: Person[] = [
-    makeMember("A", { level: "senior" }),
-    makeMember("B", { level: "junior" }),
-    makeMember("C", { level: "senior" }),
-  ];
+  const members: Person[] = [makeMember("A", { level: "senior" }), makeMember("B", { level: "junior" }), makeMember("C", { level: "senior" })];
   const criteria: CriteriaField[] = [{ key: "level", label: "Level", values: ["senior", "junior"] }];
   const dist = computeMetrics(members, criteria, ["level"]);
   expect(dist[0].counts["senior"]).toEqual(2);
