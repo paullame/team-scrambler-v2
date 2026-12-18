@@ -173,21 +173,21 @@ it("toLabel – single lowercase word capitalised", () => {
 it("toLabel – camelCase split into title-cased words", () => {
   // "entityName" → "Entity Name"
   const { criteria } = parseCSV(`firstName,entityName\nAlice,MKT`);
-  const c = criteria.find((c) => c.key === "entityName")!;
-  expect(c.label).toEqual("Entity Name");
+  const criterion = criteria.find((c) => c.key === "entityName")!;
+  expect(criterion.label).toEqual("Entity Name");
 });
 
 it("toLabel – multi-word camelCase: managementCommittee → Management Committee", () => {
   const { criteria } = parseCSV(`firstName,managementCommittee\nAlice,true`);
-  const c = criteria.find((c) => c.key === "managementCommittee")!;
-  expect(c.label).toEqual("Management Committee");
+  const criterion = criteria.find((c) => c.key === "managementCommittee")!;
+  expect(criterion.label).toEqual("Management Committee");
 });
 
 it("toLabel – already title-cased header is not double-spaced", () => {
   // "Gender" → "Gender" (single capital letter at start should not produce " Gender")
   const { criteria } = parseCSV(`firstName,Gender\nAlice,female`);
-  const c = criteria.find((c) => c.key === "Gender")!;
-  expect(c.label).toEqual("Gender");
+  const criterion = criteria.find((c) => c.key === "Gender")!;
+  expect(criterion.label).toEqual("Gender");
 });
 
 // ---------------------------------------------------------------------------

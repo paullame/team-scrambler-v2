@@ -9,12 +9,7 @@ import type { Person } from "../types.ts";
 /**
  * Extract the sort logic from useTableSort as testable functions.
  */
-function sortPeople(
-  people: Person[],
-  sortKey: string,
-  sortDir: "asc" | "desc",
-  _criteriaKeys: string[],
-): Person[] {
+function sortPeople(people: Person[], sortKey: string, sortDir: "asc" | "desc", _criteriaKeys: string[]): Person[] {
   const sorted = [...people].sort((a, b) => {
     let aVal: string;
     let bVal: string;
@@ -130,10 +125,7 @@ function deletePersonLogic(people: Person[], id: string): Person[] {
 /**
  * Simulate useTableEdit's commit edit operation.
  */
-function commitEditLogic(
-  people: Person[],
-  updated: Person,
-): Person[] {
+function commitEditLogic(people: Person[], updated: Person): Person[] {
   return people.map((p) => (p.id === updated.id ? updated : p));
 }
 

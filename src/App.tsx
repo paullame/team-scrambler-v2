@@ -93,12 +93,7 @@ function App() {
 
           <div className="ms-auto flex items-center gap-1">
             {/* Theme toggle */}
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={toggleTheme}
-              aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            >
+            <button type="button" className="btn btn-ghost btn-sm" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}>
               {isDark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
             </button>
             {/* Dataset info */}
@@ -159,11 +154,7 @@ function App() {
         <main id="main-content" className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
           {activeTab === "participants" && (
             <div id="participants-panel" role="tabpanel" aria-labelledby="participants-tab" className="max-w-3xl">
-              <PeopleTable
-                people={people}
-                criteria={criteria}
-                onChange={setPeople}
-              />
+              <PeopleTable people={people} criteria={criteria} onChange={setPeople} />
             </div>
           )}
 
@@ -172,31 +163,29 @@ function App() {
               <h2 ref={resultsHeadingRef} tabIndex={-1} className="sr-only">
                 Scramble Results
               </h2>
-              {teams.length === 0
-                ? (
-                  <div className="flex flex-col items-center justify-center flex-1 gap-3 opacity-40">
-                    <Trophy className="size-12" aria-hidden="true" />
-                    <p className="text-sm">No results yet — hit Scramble! to generate teams.</p>
+              {teams.length === 0 ? (
+                <div className="flex flex-col items-center justify-center flex-1 gap-3 opacity-40">
+                  <Trophy className="size-12" aria-hidden="true" />
+                  <p className="text-sm">No results yet — hit Scramble! to generate teams.</p>
+                </div>
+              ) : (
+                <>
+                  {quality !== null && <QualityBanner quality={quality} />}
+                  <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(min(31rem,100%),1fr))] gap-4">
+                    {teams.map((team, i) => (
+                      <TeamCard
+                        key={team.id}
+                        index={i}
+                        team={team}
+                        onRename={handleRename}
+                        onMoveMember={handleMoveMember}
+                        onCycleEmoji={handleCycleEmoji}
+                        availableTeams={teams.map(({ id, name }) => ({ id, name }))}
+                      />
+                    ))}
                   </div>
-                )
-                : (
-                  <>
-                    {quality !== null && <QualityBanner quality={quality} />}
-                    <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(min(31rem,100%),1fr))] gap-4">
-                      {teams.map((team, i) => (
-                        <TeamCard
-                          key={team.id}
-                          index={i}
-                          team={team}
-                          onRename={handleRename}
-                          onMoveMember={handleMoveMember}
-                          onCycleEmoji={handleCycleEmoji}
-                          availableTeams={teams.map(({ id, name }) => ({ id, name }))}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
+                </>
+              )}
               <p className="sr-only" aria-live="polite">
                 {teams.length > 0 ? `${teams.length} teams generated.` : ""}
               </p>
@@ -224,52 +213,31 @@ function App() {
             ✕
           </button>
 
-          <CsvDropZone
-            compact
-            onLoad={handleLoad}
-            error={parseError}
-            fileName={fileName}
-          />
+          <CsvDropZone compact onLoad={handleLoad} error={parseError} fileName={fileName} />
 
-          <ScramblerSettings
-            config={config}
-            criteria={criteria}
-            peopleCount={people.length}
-            onChange={setConfig}
-          />
+          <ScramblerSettings config={config} criteria={criteria} peopleCount={people.length} onChange={setConfig} />
 
-          <button
-            type="button"
-            className="btn btn-primary gap-2 mt-auto"
-            onClick={handleScrambleAndSwitch}
-            disabled={people.length === 0}
-          >
+          <button type="button" className="btn btn-primary gap-2 mt-auto" onClick={handleScrambleAndSwitch} disabled={people.length === 0}>
             <Shuffle className="size-4" aria-hidden="true" />
             Scramble!
           </button>
 
           {/* ── Export ─────────────────────────────────────────────────── */}
           <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              className="btn btn-outline btn-sm gap-2"
-              onClick={exportCsv}
-              disabled={teams.length === 0}
-            >
+            <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportCsv} disabled={teams.length === 0}>
               <Download className="size-4" aria-hidden="true" />
               Export CSV
             </button>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm gap-2"
-              onClick={exportPng}
-              disabled={teams.length === 0 || isExportingPng}
-            >
+            <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportPng} disabled={teams.length === 0 || isExportingPng}>
               <Image className="size-4" aria-hidden="true" />
               {isExportingPng ? "Rendering…" : "Export PNG"}
             </button>
           </div>
-          {exportError && <p className="text-xs text-error" role="alert" aria-live="polite">{exportError}</p>}
+          {exportError && (
+            <p className="text-xs text-error" role="alert" aria-live="polite">
+              {exportError}
+            </p>
+          )}
         </aside>
       </div>
     </div>

@@ -132,9 +132,7 @@ it("computeQuality – limited flag set when perfect balance impossible (few min
   people.push(createTestPerson({ displayName: "M1", criteria: { gender: "Male" } }));
   people.push(createTestPerson({ displayName: "M2", criteria: { gender: "Male" } }));
 
-  const criteria: CriteriaField[] = [
-    { key: "gender", label: "Gender", values: ["Female", "Male"] },
-  ];
+  const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["Female", "Male"] }];
 
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -209,11 +207,10 @@ it("computeQuality – single value criterion has score 1 (limited: false if eno
     createTestPerson({
       displayName: `P${i}`,
       criteria: { status: "Active" }, // All same value
-    }));
+    }),
+  );
 
-  const criteria: CriteriaField[] = [
-    { key: "status", label: "Status", values: ["Active"] },
-  ];
+  const criteria: CriteriaField[] = [{ key: "status", label: "Status", values: ["Active"] }];
 
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -332,7 +329,8 @@ it("computeQuality – single team: score is 1 (nothing to compare)", () => {
     createTestPerson({
       displayName: `P${i}`,
       criteria: { gender: i < 3 ? "female" : "male" },
-    }));
+    }),
+  );
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 1, teamSize: 5, balanceCriteria: ["gender"] });
   const quality = computeQuality(teams, ["gender"], criteria);
@@ -420,21 +418,14 @@ it("computeQuality – best achievable result with unequal team sizes scores 1",
       id: "t1",
       name: "Team 1",
       emoji: "",
-      members: [
-        createTestPerson({ criteria: { group: "A" } }),
-        createTestPerson({ criteria: { group: "B" } }),
-        createTestPerson({ criteria: { group: "B" } }),
-      ],
+      members: [createTestPerson({ criteria: { group: "A" } }), createTestPerson({ criteria: { group: "B" } }), createTestPerson({ criteria: { group: "B" } })],
       metrics: [],
     },
     {
       id: "t2",
       name: "Team 2",
       emoji: "",
-      members: [
-        createTestPerson({ criteria: { group: "A" } }),
-        createTestPerson({ criteria: { group: "B" } }),
-      ],
+      members: [createTestPerson({ criteria: { group: "A" } }), createTestPerson({ criteria: { group: "B" } })],
       metrics: [],
     },
   ];

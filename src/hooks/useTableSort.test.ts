@@ -8,11 +8,7 @@ import { createTestPerson } from "../core/testHelpers.ts";
 /**
  * Extract core sort logic from useTableSort as a testable function.
  */
-function applySortLogic(
-  people: ReturnType<typeof createTestPerson>[],
-  sortKey: string,
-  sortDir: "asc" | "desc",
-): typeof people {
+function applySortLogic(people: ReturnType<typeof createTestPerson>[], sortKey: string, sortDir: "asc" | "desc"): typeof people {
   return [...people].sort((a, b) => {
     const av = sortKey === "displayName" ? a.displayName : (a.criteria[sortKey] ?? "");
     const bv = sortKey === "displayName" ? b.displayName : (b.criteria[sortKey] ?? "");
@@ -54,11 +50,7 @@ it("useTableSort – sort key change: different key resets to asc", () => {
 });
 
 it("useTableSort – apply sort: displayName ascending", () => {
-  const people = [
-    createTestPerson({ displayName: "Zoe" }),
-    createTestPerson({ displayName: "Alice" }),
-    createTestPerson({ displayName: "Mike" }),
-  ];
+  const people = [createTestPerson({ displayName: "Zoe" }), createTestPerson({ displayName: "Alice" }), createTestPerson({ displayName: "Mike" })];
 
   const sorted = applySortLogic(people, "displayName", "asc");
 
@@ -68,11 +60,7 @@ it("useTableSort – apply sort: displayName ascending", () => {
 });
 
 it("useTableSort – apply sort: displayName descending", () => {
-  const people = [
-    createTestPerson({ displayName: "Alice" }),
-    createTestPerson({ displayName: "Zoe" }),
-    createTestPerson({ displayName: "Mike" }),
-  ];
+  const people = [createTestPerson({ displayName: "Alice" }), createTestPerson({ displayName: "Zoe" }), createTestPerson({ displayName: "Mike" })];
 
   const sorted = applySortLogic(people, "displayName", "desc");
 
@@ -111,11 +99,7 @@ it("useTableSort – handle missing criteria values (empty sorts first)", () => 
 });
 
 it("useTableSort – case-insensitive comparison (sensitivity base)", () => {
-  const people = [
-    createTestPerson({ displayName: "alice" }),
-    createTestPerson({ displayName: "ALICE" }),
-    createTestPerson({ displayName: "Alice" }),
-  ];
+  const people = [createTestPerson({ displayName: "alice" }), createTestPerson({ displayName: "ALICE" }), createTestPerson({ displayName: "Alice" })];
 
   const sorted = applySortLogic(people, "displayName", "asc");
 
@@ -124,11 +108,7 @@ it("useTableSort – case-insensitive comparison (sensitivity base)", () => {
 });
 
 it("useTableSort – unicode / accent handling", () => {
-  const people = [
-    createTestPerson({ displayName: "Zoë" }),
-    createTestPerson({ displayName: "Zoe" }),
-    createTestPerson({ displayName: "Zoa" }),
-  ];
+  const people = [createTestPerson({ displayName: "Zoë" }), createTestPerson({ displayName: "Zoe" }), createTestPerson({ displayName: "Zoa" })];
 
   const sorted = applySortLogic(people, "displayName", "asc");
 

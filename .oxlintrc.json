@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "off",
+    "nursery": "off",
+    "style": "off",
+    "restriction": "off"
+  },
+  "rules": {
+    "unicorn/no-new-array": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "no-console": "off"
+  },
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    ".cloudflare/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**"
+  ]
+}
