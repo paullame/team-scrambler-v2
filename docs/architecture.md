@@ -30,9 +30,12 @@ flowchart TB
     S -->|imports| CSV
     S -->|exports| PNG
 
-    style Users fill:#f9f,stroke:#333
-    style System fill:#bbf,stroke:#333
-    style External fill:#9f9,stroke:#333
+    classDef usersStyle fill:#f9f,stroke:#333
+    classDef systemStyle fill:#bbf,stroke:#333
+    classDef externalStyle fill:#9f9,stroke:#333
+    class Users usersStyle
+    class System systemStyle
+    class External externalStyle
 ```
 
 **Stakeholders:**
@@ -80,8 +83,10 @@ flowchart TB
     UI -->|calls| Scenarios
     Scenarios -->|uses| Core
     
-    style Containers fill:#bbf,stroke:#333
-    style External fill:#9f9,stroke:#333
+    classDef containersStyle fill:#bbf,stroke:#333
+    classDef externalStyle fill:#9f9,stroke:#333
+    class Containers containersStyle
+    class External externalStyle
 ```
 
 | Container           | Technology                                  | Responsibility                                         | Persistence      |
@@ -146,9 +151,12 @@ flowchart TB
     TeamCards --> ST
     QualityBanner --> ST
 
-    style UI fill:#bbf,stroke:#333
-    style Core fill:#bfb,stroke:#333
-    style Types fill:#ffb,stroke:#333
+    classDef uiStyle fill:#bbf,stroke:#333
+    classDef coreStyle fill:#bfb,stroke:#333
+    classDef typesStyle fill:#ffb,stroke:#333
+    class UI uiStyle
+    class Core coreStyle
+    class Types typesStyle
 ```
 
 ### Component Responsibilities
@@ -205,9 +213,12 @@ flowchart TB
     CF -->|serves via| CDN
     CDN -->|HTTPS| Domain
 
-    style Dev fill:#9f9,stroke:#333
-    style CI fill:#ff9,stroke:#333
-    style Prod fill:#bbf,stroke:#333
+    classDef devStyle fill:#9f9,stroke:#333
+    classDef ciStyle fill:#ff9,stroke:#333
+    classDef prodStyle fill:#bbf,stroke:#333
+    class Dev devStyle
+    class CI ciStyle
+    class Prod prodStyle
 ```
 
 ### Deployment
@@ -228,11 +239,11 @@ flowchart TB
 flowchart LR
     CSV -->|upload| CsvDropZone
     CsvDropZone -->|parse| CsvParser
-    CsvParser -->|Participant[]| PeopleTable
+    CsvParser -->|"Participant[]"| PeopleTable
     PeopleTable -->|display| UI
     
     ScramblerSettings -->|config| TeamScenario[Team-balancing scenario]
-    PeopleTable -->|Participant[]| TeamScenario
+    PeopleTable -->|"Participant[]"| TeamScenario
     TeamScenario -->|versioned result snapshot| TeamCards
     TeamScenario -->|metrics| Quality
     Quality -->|scores| QualityBanner
