@@ -1,4 +1,4 @@
-import { assertEquals, assertGreater, assertLess } from "@std/assert";
+import { expect, it } from "vitest";
 import { computeMetrics, computeQuality, scramble } from "./scramble.ts";
 import { createBalancedTestPopulation, createTestPerson } from "./testHelpers.ts";
 import type { CriteriaField, Person } from "../types.ts";
@@ -59,7 +59,7 @@ function createUnbalancedPopulation() {
   return { people, criteria };
 }
 
-Deno.test("computeQuality – low-cardinality criterion uses ratio mode (gender)", () => {
+it("computeQuality – low-cardinality criterion uses ratio mode (gender)", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -74,14 +74,14 @@ Deno.test("computeQuality – low-cardinality criterion uses ratio mode (gender)
 
   // Gender has 2 values ≤ 4 teams → ratio mode
   const genderQuality = quality.criteria.find((c) => c.key === "gender");
-  assertEquals(genderQuality !== undefined, true);
+  expect(genderQuality !== undefined).toEqual(true);
   if (genderQuality) {
-    assertEquals(genderQuality.mode, "ratio");
-    assertEquals(genderQuality.score >= 0 && genderQuality.score <= 1, true);
+    expect(genderQuality.mode).toEqual("ratio");
+    expect(genderQuality.score >= 0 && genderQuality.score <= 1).toEqual(true);
   }
 });
 
-Deno.test("computeQuality – high-cardinality criterion uses diversity mode", () => {
+it("computeQuality – high-cardinality criterion uses diversity mode", () => {
   // Create a population where displayName (if treated as criterion) has high cardinality
   const people: Person[] = [];
   for (let i = 0; i < 20; i++) {
@@ -115,10 +115,10 @@ Deno.test("computeQuality – high-cardinality criterion uses diversity mode", (
 
   // Dept has 20 values > 4 teams → diversity mode
   const deptQuality = quality.criteria.find((c) => c.key === "dept");
-  assertEquals(deptQuality?.mode, "diversity");
+  expect(deptQuality?.mode).toEqual("diversity");
 });
 
-Deno.test("computeQuality – limited flag set when perfect balance impossible (few minorities)", () => {
+it("computeQuality – limited flag set when perfect balance impossible (few minorities)", () => {
   // Create: 18 Female, 2 Male in 4 teams of 5 → can't balance 2 Males across 4 teams
   const people: Person[] = [];
   for (let i = 0; i < 18; i++) {
@@ -147,10 +147,10 @@ Deno.test("computeQuality – limited flag set when perfect balance impossible (
   const quality = computeQuality(teams, ["gender"], criteria);
 
   const genderQuality = quality.criteria.find((c) => c.key === "gender");
-  assertEquals(genderQuality?.limited, true); // Only 2 Males can't fill 4 teams
+  expect(genderQuality?.limited).toEqual(true); // Only 2 Males can't fill 4 teams
 });
 
-Deno.test("computeQuality – overall score is mean of criterion scores", () => {
+it("computeQuality – overall score is mean of criterion scores", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -166,11 +166,11 @@ Deno.test("computeQuality – overall score is mean of criterion scores", () => 
   if (quality.criteria.length > 0) {
     const sum = quality.criteria.reduce((acc, c) => acc + c.score, 0);
     const expected = sum / quality.criteria.length;
-    assertEquals(Math.abs(quality.overall - expected) < 0.001, true);
+    expect(Math.abs(quality.overall - expected) < 0.001).toEqual(true);
   }
 });
 
-Deno.test("computeQuality – balanced population has high score", () => {
+it("computeQuality – balanced population has high score", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -184,10 +184,10 @@ Deno.test("computeQuality – balanced population has high score", () => {
   const quality = computeQuality(teams, ["gender", "entity"], criteria);
 
   // Balanced population should score reasonably well
-  assertGreater(quality.overall, 0.5);
+  expect(quality.overall).toBeGreaterThan(0.5);
 });
 
-Deno.test("computeQuality – unbalanced population has measurable score", () => {
+it("computeQuality – unbalanced population has measurable score", () => {
   const { people, criteria } = createUnbalancedPopulation();
 
   const config: ScramblerConfig = {
@@ -201,10 +201,10 @@ Deno.test("computeQuality – unbalanced population has measurable score", () =>
   const quality = computeQuality(teams, ["gender"], criteria);
 
   // Heavily skewed distribution should score in valid range
-  assertEquals(quality.overall >= 0 && quality.overall <= 1, true);
+  expect(quality.overall >= 0 && quality.overall <= 1).toEqual(true);
 });
 
-Deno.test("computeQuality – single value criterion has score 1 (limited: false if enough for all teams)", () => {
+it("computeQuality – single value criterion has score 1 (limited: false if enough for all teams)", () => {
   const people: Person[] = Array.from({ length: 20 }, (_, i) =>
     createTestPerson({
       displayName: `P${i}`,
@@ -227,10 +227,10 @@ Deno.test("computeQuality – single value criterion has score 1 (limited: false
 
   const statusQuality = quality.criteria.find((c) => c.key === "status");
   // Every team gets the same value, but in diversity mode this might not be ideal
-  assertEquals(statusQuality !== undefined, true);
+  expect(statusQuality !== undefined).toEqual(true);
 });
 
-Deno.test("computeQuality – empty balance criteria list", () => {
+it("computeQuality – empty balance criteria list", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -243,12 +243,12 @@ Deno.test("computeQuality – empty balance criteria list", () => {
   const teams = scramble(people, criteria, config);
   const quality = computeQuality(teams, [], criteria);
 
-  assertEquals(quality.criteria.length, 0);
+  expect(quality.criteria.length).toEqual(0);
   // With no criteria, overall should be a valid number (implementation dependent)
-  assertEquals(typeof quality.overall === "number", true);
+  expect(typeof quality.overall === "number").toEqual(true);
 });
 
-Deno.test("computeQuality – repeating with same teams produces same quality", () => {
+it("computeQuality – repeating with same teams produces same quality", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -263,11 +263,11 @@ Deno.test("computeQuality – repeating with same teams produces same quality", 
   const quality1 = computeQuality(teams, ["gender", "entity"], criteria);
   const quality2 = computeQuality(teams, ["gender", "entity"], criteria);
 
-  assertEquals(quality1.overall, quality2.overall);
-  assertEquals(quality1.criteria.length, quality2.criteria.length);
+  expect(quality1.overall).toEqual(quality2.overall);
+  expect(quality1.criteria.length).toEqual(quality2.criteria.length);
 });
 
-Deno.test("computeQuality – score in valid range [0, 1]", () => {
+it("computeQuality – score in valid range [0, 1]", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
 
   const config: ScramblerConfig = {
@@ -280,13 +280,13 @@ Deno.test("computeQuality – score in valid range [0, 1]", () => {
   const teams = scramble(people, criteria, config);
   const quality = computeQuality(teams, ["gender", "entity"], criteria);
 
-  assertEquals(quality.overall >= 0 && quality.overall <= 1, true);
+  expect(quality.overall >= 0 && quality.overall <= 1).toEqual(true);
   for (const c of quality.criteria) {
-    assertEquals(c.score >= 0 && c.score <= 1, true);
+    expect(c.score >= 0 && c.score <= 1).toEqual(true);
   }
 });
 
-Deno.test("Quality – diversity mode: all distinct values visible in large team", () => {
+it("Quality – diversity mode: all distinct values visible in large team", () => {
   // Create 24 people with 6 distinct departments, 4 teams of 6
   const people: Person[] = [];
   for (let i = 0; i < 24; i++) {
@@ -318,15 +318,15 @@ Deno.test("Quality – diversity mode: all distinct values visible in large team
 
   // With 6 values and team size 6, diversity mode should be able to achieve high diversity
   const deptQuality = quality.criteria.find((c) => c.key === "dept");
-  assertEquals(deptQuality?.mode, "diversity");
-  assertGreater(deptQuality?.score ?? 0, 0.5);
+  expect(deptQuality?.mode).toEqual("diversity");
+  expect(deptQuality?.score ?? 0).toBeGreaterThan(0.5);
 });
 
 // ---------------------------------------------------------------------------
 // scoreRatio / scoreDiversity edge cases
 // ---------------------------------------------------------------------------
 
-Deno.test("computeQuality – single team: score is 1 (nothing to compare)", () => {
+it("computeQuality – single team: score is 1 (nothing to compare)", () => {
   // With only 1 team, MAD is trivially 0 → best achievable, score = 1
   const people: Person[] = Array.from({ length: 5 }, (_, i) =>
     createTestPerson({
@@ -336,21 +336,21 @@ Deno.test("computeQuality – single team: score is 1 (nothing to compare)", () 
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 1, teamSize: 5, balanceCriteria: ["gender"] });
   const quality = computeQuality(teams, ["gender"], criteria);
-  assertEquals(quality.overall, 1);
-  assertEquals(quality.criteria[0].score, 1);
+  expect(quality.overall).toEqual(1);
+  expect(quality.criteria[0].score).toEqual(1);
 });
 
-Deno.test("computeQuality – criterion in balanceCriteria but no member has a value → score is 1", () => {
+it("computeQuality – criterion in balanceCriteria but no member has a value → score is 1", () => {
   // Everyone has an empty/missing value for the balanced criterion
   const people: Person[] = Array.from({ length: 8 }, (_, i) => createTestPerson({ displayName: `P${i}`, criteria: {} })); // no "rank" key
   const criteria: CriteriaField[] = [{ key: "rank", label: "Rank", values: [] }];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 2, teamSize: 4, balanceCriteria: ["rank"] });
   const quality = computeQuality(teams, ["rank"], criteria);
   // V=0 branch: should short-circuit to score 1
-  assertEquals(quality.criteria[0].score, 1);
+  expect(quality.criteria[0].score).toEqual(1);
 });
 
-Deno.test("computeQuality – immediately after manual member swap, quality reflects new arrangement", () => {
+it("computeQuality – immediately after manual member swap, quality reflects new arrangement", () => {
   const { people, criteria } = createBalancedTestPopulation(8);
   const config: ScramblerConfig = { mode: "teamCount", teamCount: 2, teamSize: 4, balanceCriteria: ["gender"] };
   const teams = scramble(people, criteria, config);
@@ -366,28 +366,28 @@ Deno.test("computeQuality – immediately after manual member swap, quality refl
 
   const quality = computeQuality(teams, ["gender"], criteria);
   // Perfectly unbalanced → score should be 0 (or very low)
-  assertEquals(quality.criteria[0].score < 0.1, true);
+  expect(quality.criteria[0].score < 0.1).toEqual(true);
 });
 
-Deno.test("computeQuality – all members share single value: worstMAD == bestMAD → score 1", () => {
+it("computeQuality – all members share single value: worstMAD == bestMAD → score 1", () => {
   // everyone is "female", so there's no variance possible → range = 0 → score = 1
   const people: Person[] = Array.from({ length: 8 }, (_, i) => createTestPerson({ displayName: `P${i}`, criteria: { gender: "female" } }));
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female"] }];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 2, teamSize: 4, balanceCriteria: ["gender"] });
   const quality = computeQuality(teams, ["gender"], criteria);
-  assertEquals(quality.criteria[0].score, 1);
+  expect(quality.criteria[0].score).toEqual(1);
   // count < numTeams is false (8 >= 2), so limited should be false
-  assertEquals(quality.criteria[0].limited, false);
+  expect(quality.criteria[0].limited).toEqual(false);
 });
 
-Deno.test("computeQuality – empty teams list returns overall 1 with empty criteria", () => {
+it("computeQuality – empty teams list returns overall 1 with empty criteria", () => {
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: [] }];
   const quality = computeQuality([], ["gender"], criteria);
-  assertEquals(quality.overall, 1);
-  assertEquals(quality.criteria, []);
+  expect(quality.overall).toEqual(1);
+  expect(quality.criteria).toEqual([]);
 });
 
-Deno.test("computeQuality – teams with 0 members do not cause division errors", () => {
+it("computeQuality – teams with 0 members do not cause division errors", () => {
   // Create a team with 0 members (simulates post-move state)
   const members = Array.from({ length: 4 }, (_, i) => createTestPerson({ displayName: `P${i}`, criteria: { gender: i % 2 === 0 ? "female" : "male" } }));
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
@@ -401,19 +401,19 @@ Deno.test("computeQuality – teams with 0 members do not cause division errors"
   };
   const quality = computeQuality([emptyTeam, fullTeam], ["gender"], criteria);
   // Should compute without throwing
-  assertEquals(quality.overall >= 0 && quality.overall <= 1, true);
+  expect(quality.overall >= 0 && quality.overall <= 1).toEqual(true);
 });
 
-Deno.test("computeQuality – limited is false when count equals numTeams (borderline, not fewer)", () => {
+it("computeQuality – limited is false when count equals numTeams (borderline, not fewer)", () => {
   // Exactly 4 of each value across 4 teams → count >= numTeams → limited = false
   const people: Person[] = Array.from({ length: 8 }, (_, i) => createTestPerson({ displayName: `P${i}`, criteria: { gender: i < 4 ? "female" : "male" } }));
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 4, teamSize: 2, balanceCriteria: ["gender"] });
   const quality = computeQuality(teams, ["gender"], criteria);
-  assertEquals(quality.criteria[0].limited, false);
+  expect(quality.criteria[0].limited).toEqual(false);
 });
 
-Deno.test("computeQuality – best achievable result with unequal team sizes scores 1", () => {
+it("computeQuality – best achievable result with unequal team sizes scores 1", () => {
   const criteria = [{ key: "group", label: "Group", values: ["A", "B"] }];
   const teams: Team[] = [
     {
@@ -439,10 +439,10 @@ Deno.test("computeQuality – best achievable result with unequal team sizes sco
     },
   ];
   for (const team of teams) team.metrics = computeMetrics(team.members, criteria, ["group"]);
-  assertEquals(computeQuality(teams, ["group"], criteria).overall, 1);
+  expect(computeQuality(teams, ["group"], criteria).overall).toEqual(1);
 });
 
-Deno.test("computeQuality – case variants are one categorical value", () => {
+it("computeQuality – case variants are one categorical value", () => {
   const criteria = [{ key: "group", label: "Group", values: ["A", "B"] }];
   const people = [
     createTestPerson({ criteria: { group: "A" } }),
@@ -452,6 +452,6 @@ Deno.test("computeQuality – case variants are one categorical value", () => {
   ];
   const teams = scramble(people, criteria, { mode: "teamCount", teamCount: 2, teamSize: 2, balanceCriteria: ["group"] }, 7);
   const quality = computeQuality(teams, ["group"], criteria);
-  assertEquals(quality.criteria[0].mode, "ratio");
-  assertEquals(teams.flatMap((team) => Object.keys(team.metrics[0].counts)).every((value) => value === "A" || value === "B"), true);
+  expect(quality.criteria[0].mode).toEqual("ratio");
+  expect(teams.flatMap((team) => Object.keys(team.metrics[0].counts)).every((value) => value === "A" || value === "B")).toEqual(true);
 });

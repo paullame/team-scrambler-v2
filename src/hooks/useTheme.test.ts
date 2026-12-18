@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { expect, it } from "vitest";
 
 // ---------------------------------------------------------------------------
 // useTheme Tests - Theme Management Logic
@@ -46,97 +46,97 @@ class MockLocalStorage {
   }
 }
 
-Deno.test("useTheme – get initial theme from localStorage", () => {
+it("useTheme – get initial theme from localStorage", () => {
   const theme = getInitialTheme("egg-dark", false);
-  assertEquals(theme, "egg-dark");
+  expect(theme).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – get initial theme: stored value overrides preference", () => {
+it("useTheme – get initial theme: stored value overrides preference", () => {
   const theme = getInitialTheme("egg", true); // Preferences dark, but stored is light
-  assertEquals(theme, "egg");
+  expect(theme).toEqual("egg");
 });
 
-Deno.test("useTheme – get initial theme: invalid stored value ignored", () => {
+it("useTheme – get initial theme: invalid stored value ignored", () => {
   const theme = getInitialTheme("invalid-theme", true);
-  assertEquals(theme, "egg-dark"); // Falls back to preference (dark)
+  expect(theme).toEqual("egg-dark"); // Falls back to preference (dark)
 });
 
-Deno.test("useTheme – get initial theme: null storage uses system preference (dark)", () => {
+it("useTheme – get initial theme: null storage uses system preference (dark)", () => {
   const theme = getInitialTheme(null, true);
-  assertEquals(theme, "egg-dark");
+  expect(theme).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – get initial theme: null storage uses system preference (light)", () => {
+it("useTheme – get initial theme: null storage uses system preference (light)", () => {
   const theme = getInitialTheme(null, false);
-  assertEquals(theme, "egg");
+  expect(theme).toEqual("egg");
 });
 
-Deno.test("useTheme – toggle theme: egg → egg-dark", () => {
+it("useTheme – toggle theme: egg → egg-dark", () => {
   const newTheme = toggleTheme("egg");
-  assertEquals(newTheme, "egg-dark");
+  expect(newTheme).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – toggle theme: egg-dark → egg", () => {
+it("useTheme – toggle theme: egg-dark → egg", () => {
   const newTheme = toggleTheme("egg-dark");
-  assertEquals(newTheme, "egg");
+  expect(newTheme).toEqual("egg");
 });
 
-Deno.test("useTheme – toggle twice returns to original", () => {
+it("useTheme – toggle twice returns to original", () => {
   let theme: Theme = "egg";
   theme = toggleTheme(theme);
-  assertEquals(theme, "egg-dark");
+  expect(theme).toEqual("egg-dark");
   theme = toggleTheme(theme);
-  assertEquals(theme, "egg");
+  expect(theme).toEqual("egg");
 });
 
-Deno.test("useTheme – localStorage: set and get theme", () => {
+it("useTheme – localStorage: set and get theme", () => {
   const storage = new MockLocalStorage();
   const key = "team-scrambler-theme";
 
   storage.setItem(key, "egg-dark");
   const retrieved = storage.getItem(key);
 
-  assertEquals(retrieved, "egg-dark");
+  expect(retrieved).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – localStorage: multiple keys isolated", () => {
+it("useTheme – localStorage: multiple keys isolated", () => {
   const storage = new MockLocalStorage();
 
   storage.setItem("theme", "egg-dark");
   storage.setItem("other", "value");
 
-  assertEquals(storage.getItem("theme"), "egg-dark");
-  assertEquals(storage.getItem("other"), "value");
+  expect(storage.getItem("theme")).toEqual("egg-dark");
+  expect(storage.getItem("other")).toEqual("value");
 });
 
-Deno.test("useTheme – localStorage: remove item", () => {
+it("useTheme – localStorage: remove item", () => {
   const storage = new MockLocalStorage();
   const key = "team-scrambler-theme";
 
   storage.setItem(key, "egg-dark");
   storage.removeItem(key);
 
-  assertEquals(storage.getItem(key), null);
+  expect(storage.getItem(key)).toEqual(null);
 });
 
-Deno.test("useTheme – localStorage: clear all", () => {
+it("useTheme – localStorage: clear all", () => {
   const storage = new MockLocalStorage();
 
   storage.setItem("theme1", "egg");
   storage.setItem("theme2", "egg-dark");
   storage.clear();
 
-  assertEquals(storage.getItem("theme1"), null);
-  assertEquals(storage.getItem("theme2"), null);
+  expect(storage.getItem("theme1")).toEqual(null);
+  expect(storage.getItem("theme2")).toEqual(null);
 });
 
-Deno.test("useTheme – flow: SSR safe (no storage) defaults to light", () => {
+it("useTheme – flow: SSR safe (no storage) defaults to light", () => {
   // Simulate SSR environment where localStorage is unavailable
   const theme = getInitialTheme(null, false); // No preference, no storage
-  assertEquals(theme, "egg");
+  expect(theme).toEqual("egg");
 });
 
-Deno.test("useTheme – flow: persist after toggle", () => {
+it("useTheme – flow: persist after toggle", () => {
   const storage = new MockLocalStorage();
   const key = "team-scrambler-theme";
 
@@ -147,10 +147,10 @@ Deno.test("useTheme – flow: persist after toggle", () => {
   storage.setItem(key, theme);
 
   const persisted = storage.getItem(key);
-  assertEquals(persisted, "egg-dark");
+  expect(persisted).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – flow: recovery from storage on page reload", () => {
+it("useTheme – flow: recovery from storage on page reload", () => {
   const storage = new MockLocalStorage();
   const key = "team-scrambler-theme";
 
@@ -161,26 +161,26 @@ Deno.test("useTheme – flow: recovery from storage on page reload", () => {
 
   // "Page reload" - initialize again from storage
   const recovered = getInitialTheme(storage.getItem(key), false);
-  assertEquals(recovered, "egg-dark");
+  expect(recovered).toEqual("egg-dark");
 });
 
-Deno.test("useTheme – edge case: empty string in storage treated as default", () => {
+it("useTheme – edge case: empty string in storage treated as default", () => {
   const theme = getInitialTheme("", false);
-  assertEquals(theme, "egg"); // Falls back to system preference
+  expect(theme).toEqual("egg"); // Falls back to system preference
 });
 
-Deno.test("useTheme – transition sequence: light → dark → light", () => {
+it("useTheme – transition sequence: light → dark → light", () => {
   let theme: Theme = "egg";
   let darkPref = false;
 
   // Start
-  assertEquals(getInitialTheme(null, darkPref), "egg");
+  expect(getInitialTheme(null, darkPref)).toEqual("egg");
 
   // Toggle to dark
   theme = toggleTheme(theme);
-  assertEquals(theme, "egg-dark");
+  expect(theme).toEqual("egg-dark");
 
   // Toggle back to light
   theme = toggleTheme(theme);
-  assertEquals(theme, "egg");
+  expect(theme).toEqual("egg");
 });

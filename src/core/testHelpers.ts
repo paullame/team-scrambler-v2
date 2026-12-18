@@ -1,4 +1,3 @@
-import { crypto } from "@std/crypto";
 import type { CriteriaField, Person } from "../types.ts";
 import type { Team } from "../scenarios/team-balancing/types.ts";
 

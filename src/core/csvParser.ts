@@ -1,4 +1,4 @@
-import { parse } from "@std/csv";
+import Papa from "papaparse";
 import type { CriteriaField, ParsedCSV, Participant } from "../types.ts";
 import { normalizeCriterionValue } from "./criteria.ts";
 
@@ -72,11 +72,12 @@ function toLabel(key: string): string {
  * @throws If the CSV has no rows or no recognisable name column.
  */
 export function parseCSV(text: string): ParsedCSV {
-  const parsedRows = parse(text, { skipFirstRow: true, strip: true }) as Record<
-    string,
-    string
-  >[];
-  const rows = parsedRows.filter((row) => Object.values(row).some((value) => value.trim().length > 0));
+  const result = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: true,
+    transform: (value) => value.trim(),
+  });
+  const rows = result.data.filter((row) => Object.values(row).some((value) => value.trim().length > 0));
 
   if (rows.length > MAX_PARTICIPANTS) {
     throw new Error(`CSV contains ${rows.length} rows. Reduce it to ${MAX_PARTICIPANTS} participants or fewer and try again.`);
@@ -86,7 +87,19 @@ export function parseCSV(text: string): ParsedCSV {
     return { people: [], criteria: [] };
   }
 
-  const headers = Object.keys(rows[0]);
+  const headers = result.meta.fields ?? Object.keys(rows[0]);
+
+  // Validate that every row has the same number of fields as the header.
+  // papaparse silently omits missing trailing fields; validate explicitly.
+  for (let i = 0; i < rows.length; i++) {
+    const missing = headers.filter((h) => !(h in rows[i]));
+    if (missing.length > 0) {
+      throw new Error(
+        `Row ${i + 2} has ${Object.keys(rows[i]).length} fields but the header has ${headers.length}. ` +
+          `Missing: ${missing.join(", ")}. Ensure every row has the same number of columns.`,
+      );
+    }
+  }
 
   // Partition headers into name columns and criteria columns.
   const criteriaKeys = headers.filter(

@@ -1,8 +1,7 @@
-import { assertEquals, assertGreater, assertLessOrEqual } from "@std/assert";
+import { expect, it } from "vitest";
 import { computeMetrics, scramble, TEAM_EMOJIS } from "./scramble.ts";
 import type { CriteriaField, Person } from "../types.ts";
-import type { ScramblerConfig, Team } from "../scenarios/team-balancing/types.ts";
-import { createTestTeam } from "./testHelpers.ts";
+import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -60,168 +59,168 @@ const PEOPLE: Person[] = [
 // Basic output shape
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – returns empty array for empty input", () => {
+it("scramble – returns empty array for empty input", () => {
   const teams = scramble([], CRITERIA, makeConfig());
-  assertEquals(teams.length, 0);
+  expect(teams.length).toEqual(0);
 });
 
-Deno.test("scramble – correct number of teams (teamCount mode)", () => {
+it("scramble – correct number of teams (teamCount mode)", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
-  assertEquals(teams.length, 4);
+  expect(teams.length).toEqual(4);
 });
 
-Deno.test("scramble – correct number of teams (teamSize mode)", () => {
+it("scramble – correct number of teams (teamSize mode)", () => {
   // 20 people / size 5 = 4 teams
   const teams = scramble(
     PEOPLE,
     CRITERIA,
     makeConfig({ mode: "teamSize", teamSize: 5 }),
   );
-  assertEquals(teams.length, 4);
+  expect(teams.length).toEqual(4);
 });
 
-Deno.test("scramble – teamSize rounds up team count", () => {
+it("scramble – teamSize rounds up team count", () => {
   // 20 people / size 6 = ceil(20/6) = 4 teams
   const teams = scramble(
     PEOPLE,
     CRITERIA,
     makeConfig({ mode: "teamSize", teamSize: 6 }),
   );
-  assertEquals(teams.length, 4);
+  expect(teams.length).toEqual(4);
 });
 
-Deno.test("scramble – every person appears exactly once", () => {
+it("scramble – every person appears exactly once", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   const allMembers = teams.flatMap((t) => t.members);
   const ids = new Set(allMembers.map((p) => p.id));
-  assertEquals(allMembers.length, PEOPLE.length);
-  assertEquals(ids.size, PEOPLE.length);
+  expect(allMembers.length).toEqual(PEOPLE.length);
+  expect(ids.size).toEqual(PEOPLE.length);
 });
 
-Deno.test("scramble – no person is duplicated", () => {
+it("scramble – no person is duplicated", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 3 }));
   const allIds = teams.flatMap((t) => t.members.map((p) => p.id));
   const uniqueIds = new Set(allIds);
-  assertEquals(allIds.length, uniqueIds.size);
+  expect(allIds.length).toEqual(uniqueIds.size);
 });
 
 // ---------------------------------------------------------------------------
 // Team sizing
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – teams differ in size by at most 1", () => {
+it("scramble – teams differ in size by at most 1", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 3 }));
   const sizes = teams.map((t) => t.members.length);
   const min = Math.min(...sizes);
   const max = Math.max(...sizes);
-  assertLessOrEqual(max - min, 1);
+  expect(max - min).toBeLessThanOrEqual(1);
 });
 
-Deno.test("scramble – teamCount capped at people count", () => {
+it("scramble – teamCount capped at people count", () => {
   const small = PEOPLE.slice(0, 3);
   const teams = scramble(small, CRITERIA, makeConfig({ teamCount: 10 }));
-  assertEquals(teams.length, 3);
+  expect(teams.length).toEqual(3);
 });
 
-Deno.test("scramble – single person produces one team", () => {
+it("scramble – single person produces one team", () => {
   const teams = scramble(
     [PEOPLE[0]],
     CRITERIA,
     makeConfig({ teamCount: 4 }),
   );
-  assertEquals(teams.length, 1);
-  assertEquals(teams[0].members.length, 1);
+  expect(teams.length).toEqual(1);
+  expect(teams[0].members.length).toEqual(1);
 });
 
 // ---------------------------------------------------------------------------
 // Team structure
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – each team has a unique id", () => {
+it("scramble – each team has a unique id", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   const ids = new Set(teams.map((t) => t.id));
-  assertEquals(ids.size, 4);
+  expect(ids.size).toEqual(4);
 });
 
-Deno.test("scramble – teams are named 'Team 1', 'Team 2', …", () => {
+it("scramble – teams are named 'Team 1', 'Team 2', …", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 3 }));
-  assertEquals(teams.map((t) => t.name), ["Team 1", "Team 2", "Team 3"]);
+  expect(teams.map((t) => t.name)).toEqual(["Team 1", "Team 2", "Team 3"]);
 });
 
 // ---------------------------------------------------------------------------
 // Metrics
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – metrics generated for balanced criteria only", () => {
+it("scramble – metrics generated for balanced criteria only", () => {
   const teams = scramble(
     PEOPLE,
     CRITERIA,
     makeConfig({ balanceCriteria: ["gender"] }),
   );
   for (const team of teams) {
-    assertEquals(team.metrics.length, 1);
-    assertEquals(team.metrics[0].key, "gender");
+    expect(team.metrics.length).toEqual(1);
+    expect(team.metrics[0].key).toEqual("gender");
   }
 });
 
-Deno.test("scramble – metrics cover all balanced criteria", () => {
+it("scramble – metrics cover all balanced criteria", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig());
   for (const team of teams) {
     const keys = team.metrics.map((m) => m.key).sort();
-    assertEquals(keys, ["entity", "gender"]);
+    expect(keys).toEqual(["entity", "gender"]);
   }
 });
 
-Deno.test("scramble – metrics counts sum to team size", () => {
+it("scramble – metrics counts sum to team size", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   for (const team of teams) {
     const genderMetric = team.metrics.find((m) => m.key === "gender")!;
     const total = Object.values(genderMetric.counts).reduce((a, b) => a + b, 0);
-    assertEquals(total, team.members.length);
+    expect(total).toEqual(team.members.length);
   }
 });
 
-Deno.test("scramble – no metrics when balanceCriteria is empty", () => {
+it("scramble – no metrics when balanceCriteria is empty", () => {
   const teams = scramble(
     PEOPLE,
     CRITERIA,
     makeConfig({ balanceCriteria: [] }),
   );
   for (const team of teams) {
-    assertEquals(team.metrics, []);
+    expect(team.metrics).toEqual([]);
   }
 });
 
-Deno.test("scramble – ratios are present for every count entry", () => {
+it("scramble – ratios are present for every count entry", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   for (const team of teams) {
     for (const metric of team.metrics) {
       for (const key of Object.keys(metric.counts)) {
-        assertEquals(key in metric.ratios, true);
+        expect(key in metric.ratios).toEqual(true);
       }
     }
   }
 });
 
-Deno.test("scramble – ratios sum to ≤ 1 per criterion (accounting for missing values)", () => {
+it("scramble – ratios sum to ≤ 1 per criterion (accounting for missing values)", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   for (const team of teams) {
     for (const metric of team.metrics) {
       const total = Object.values(metric.ratios).reduce((a, b) => a + b, 0);
       // Allow tiny floating-point drift; total must be in (0, 1].
-      assertEquals(total <= 1.0001, true);
-      assertEquals(total > 0, true);
+      expect(total <= 1.0001).toEqual(true);
+      expect(total > 0).toEqual(true);
     }
   }
 });
 
-Deno.test("scramble – ratio equals count / team size", () => {
+it("scramble – ratio equals count / team size", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   for (const team of teams) {
     for (const metric of team.metrics) {
       for (const [val, count] of Object.entries(metric.counts)) {
         const expected = count / team.members.length;
-        assertEquals(Math.abs(metric.ratios[val] - expected) < 1e-9, true);
+        expect(Math.abs(metric.ratios[val] - expected) < 1e-9).toEqual(true);
       }
     }
   }
@@ -231,18 +230,18 @@ Deno.test("scramble – ratio equals count / team size", () => {
 // Balance quality
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – gender is roughly balanced across 4 teams", () => {
+it("scramble – gender is roughly balanced across 4 teams", () => {
   // 20 people: 10 female, 10 male → expect 2-3 female per team
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   for (const team of teams) {
     const metric = team.metrics.find((m) => m.key === "gender")!;
     const female = metric.counts["female"] ?? 0;
-    assertGreater(female, 0);
-    assertLessOrEqual(female, 4);
+    expect(female).toBeGreaterThan(0);
+    expect(female).toBeLessThanOrEqual(4);
   }
 });
 
-Deno.test("scramble – total gender counts preserved after scramble", () => {
+it("scramble – total gender counts preserved after scramble", () => {
   const teams = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }));
   let totalFemale = 0;
   let totalMale = 0;
@@ -251,18 +250,18 @@ Deno.test("scramble – total gender counts preserved after scramble", () => {
     totalFemale += metric.counts["female"] ?? 0;
     totalMale += metric.counts["male"] ?? 0;
   }
-  assertEquals(totalFemale, 10);
-  assertEquals(totalMale, 10);
+  expect(totalFemale).toEqual(10);
+  expect(totalMale).toEqual(10);
 });
 
 // ---------------------------------------------------------------------------
 // Deterministic randomness
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – the same seed reproduces the same result", () => {
+it("scramble – the same seed reproduces the same result", () => {
   const r1 = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }), 1234);
   const r2 = scramble(PEOPLE, CRITERIA, makeConfig({ teamCount: 4 }), 1234);
-  assertEquals(r1, r2);
+  expect(r1).toEqual(r2);
 });
 
 // ---------------------------------------------------------------------------
@@ -273,7 +272,7 @@ function makeMember(name: string, criteria: Record<string, string>): Person {
   return { id: crypto.randomUUID(), displayName: name, criteria };
 }
 
-Deno.test("computeMetrics – counts values per criterion", () => {
+it("computeMetrics – counts values per criterion", () => {
   const members: Person[] = [
     makeMember("A", { gender: "female", entity: "HR" }),
     makeMember("B", { gender: "male", entity: "IT" }),
@@ -285,17 +284,17 @@ Deno.test("computeMetrics – counts values per criterion", () => {
   ];
   const dist = computeMetrics(members, criteria, ["gender", "entity"]);
 
-  assertEquals(dist.length, 2);
+  expect(dist.length).toEqual(2);
   const genderDist = dist.find((d) => d.key === "gender")!;
-  assertEquals(genderDist.counts["female"], 2);
-  assertEquals(genderDist.counts["male"], 1);
+  expect(genderDist.counts["female"]).toEqual(2);
+  expect(genderDist.counts["male"]).toEqual(1);
 
   const entityDist = dist.find((d) => d.key === "entity")!;
-  assertEquals(entityDist.counts["HR"], 2);
-  assertEquals(entityDist.counts["IT"], 1);
+  expect(entityDist.counts["HR"]).toEqual(2);
+  expect(entityDist.counts["IT"]).toEqual(1);
 });
 
-Deno.test("computeMetrics – ratios equal count / team size", () => {
+it("computeMetrics – ratios equal count / team size", () => {
   const members: Person[] = [
     makeMember("A", { gender: "female" }),
     makeMember("B", { gender: "male" }),
@@ -305,11 +304,11 @@ Deno.test("computeMetrics – ratios equal count / team size", () => {
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
   const [dist] = computeMetrics(members, criteria, ["gender"]);
 
-  assertEquals(Math.abs(dist.ratios["female"] - 3 / 4) < 1e-9, true);
-  assertEquals(Math.abs(dist.ratios["male"] - 1 / 4) < 1e-9, true);
+  expect(Math.abs(dist.ratios["female"] - 3 / 4) < 1e-9).toEqual(true);
+  expect(Math.abs(dist.ratios["male"] - 1 / 4) < 1e-9).toEqual(true);
 });
 
-Deno.test("computeMetrics – only criteria in balanceCriteria are returned", () => {
+it("computeMetrics – only criteria in balanceCriteria are returned", () => {
   const members: Person[] = [
     makeMember("A", { gender: "female", entity: "HR" }),
   ];
@@ -319,18 +318,18 @@ Deno.test("computeMetrics – only criteria in balanceCriteria are returned", ()
   ];
   // Only balance on gender
   const dist = computeMetrics(members, criteria, ["gender"]);
-  assertEquals(dist.length, 1);
-  assertEquals(dist[0].key, "gender");
+  expect(dist.length).toEqual(1);
+  expect(dist[0].key).toEqual("gender");
 });
 
-Deno.test("computeMetrics – empty members → empty counts and ratios", () => {
+it("computeMetrics – empty members → empty counts and ratios", () => {
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female", "male"] }];
   const [dist] = computeMetrics([], criteria, ["gender"]);
-  assertEquals(Object.keys(dist.counts).length, 0);
-  assertEquals(Object.keys(dist.ratios).length, 0);
+  expect(Object.keys(dist.counts).length).toEqual(0);
+  expect(Object.keys(dist.ratios).length).toEqual(0);
 });
 
-Deno.test("computeMetrics – criterion key absent from balanceCriteria is silently excluded", () => {
+it("computeMetrics – criterion key absent from balanceCriteria is silently excluded", () => {
   const members: Person[] = [makeMember("A", { gender: "female", entity: "HR" })];
   const criteria: CriteriaField[] = [
     { key: "gender", label: "Gender", values: [] },
@@ -338,11 +337,11 @@ Deno.test("computeMetrics – criterion key absent from balanceCriteria is silen
   ];
   // balanceCriteria contains a key not in criteria — should just be ignored
   const dist = computeMetrics(members, criteria, ["gender", "nonexistent"]);
-  assertEquals(dist.length, 1);
-  assertEquals(dist[0].key, "gender");
+  expect(dist.length).toEqual(1);
+  expect(dist[0].key).toEqual("gender");
 });
 
-Deno.test("computeMetrics – members with empty-string criteria value are not counted", () => {
+it("computeMetrics – members with empty-string criteria value are not counted", () => {
   const members: Person[] = [
     makeMember("A", { gender: "" }),
     makeMember("B", { gender: "female" }),
@@ -350,45 +349,45 @@ Deno.test("computeMetrics – members with empty-string criteria value are not c
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: ["female"] }];
   const [dist] = computeMetrics(members, criteria, ["gender"]);
   // Empty string should be skipped
-  assertEquals(Object.keys(dist.counts).length, 1);
-  assertEquals(dist.counts["female"], 1);
+  expect(Object.keys(dist.counts).length).toEqual(1);
+  expect(dist.counts["female"]).toEqual(1);
 });
 
-Deno.test("computeMetrics – returns key and label from criterion definition", () => {
+it("computeMetrics – returns key and label from criterion definition", () => {
   const members: Person[] = [makeMember("A", { gender: "female" })];
   const criteria: CriteriaField[] = [{ key: "gender", label: "Genre", values: [] }];
   const [dist] = computeMetrics(members, criteria, ["gender"]);
-  assertEquals(dist.key, "gender");
-  assertEquals(dist.label, "Genre");
+  expect(dist.key).toEqual("gender");
+  expect(dist.label).toEqual("Genre");
 });
 
-Deno.test("computeMetrics – empty balanceCriteria returns empty array", () => {
+it("computeMetrics – empty balanceCriteria returns empty array", () => {
   const members: Person[] = [makeMember("A", { gender: "female" })];
   const criteria: CriteriaField[] = [{ key: "gender", label: "Gender", values: [] }];
   const dist = computeMetrics(members, criteria, []);
-  assertEquals(dist, []);
+  expect(dist).toEqual([]);
 });
 
 // ---------------------------------------------------------------------------
 // scramble – TEAM_EMOJIS cycling
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – emoji index wraps around when there are more than 20 teams", () => {
+it("scramble – emoji index wraps around when there are more than 20 teams", () => {
   // Need 21+ people to create 21 teams
   const people: Person[] = Array.from({ length: 21 }, (_, i) => makeMember(`P${i}`, {}));
   const teams = scramble(people, [], makeConfig({ mode: "teamCount", teamCount: 21 }));
-  assertEquals(teams.length, 21);
+  expect(teams.length).toEqual(21);
   // Team 21 (index 20) should wrap to TEAM_EMOJIS[20 % 20] = TEAM_EMOJIS[0]
-  assertEquals(teams[20].emoji, TEAM_EMOJIS[0]);
+  expect(teams[20].emoji).toEqual(TEAM_EMOJIS[0]);
   // Team 1 (index 0) and Team 21 (index 20) share the same emoji (wrap-around)
-  assertEquals(teams[0].emoji, teams[20].emoji);
+  expect(teams[0].emoji).toEqual(teams[20].emoji);
 });
 
 // ---------------------------------------------------------------------------
 // scramble – greedy algorithm correctness
 // ---------------------------------------------------------------------------
 
-Deno.test("scramble – greedy produces perfectly balanced gender split for ideal population", () => {
+it("scramble – greedy produces perfectly balanced gender split for ideal population", () => {
   // 8 people: 4 female, 4 male → 2 teams of 4 → each team should get exactly 2F+2M
   const people: Person[] = [
     makeMember("F1", { gender: "female" }),
@@ -416,10 +415,10 @@ Deno.test("scramble – greedy produces perfectly balanced gender split for idea
     }
     if (!alwaysPerfect) break;
   }
-  assertEquals(alwaysPerfect, true);
+  expect(alwaysPerfect).toEqual(true);
 });
 
-Deno.test("scramble – greedy assigns person with absent criterion without throwing", () => {
+it("scramble – greedy assigns person with absent criterion without throwing", () => {
   // Person missing a balance criterion key — should assign to a team without error
   const people: Person[] = [
     makeMember("A", { gender: "female" }),
@@ -431,16 +430,16 @@ Deno.test("scramble – greedy assigns person with absent criterion without thro
   const config: ScramblerConfig = { mode: "teamCount", teamCount: 2, teamSize: 2, balanceCriteria: ["gender"] };
   const teams = scramble(people, criteria, config);
   const allMembers = teams.flatMap((t) => t.members);
-  assertEquals(allMembers.length, 4);
+  expect(allMembers.length).toEqual(4);
 });
 
-Deno.test("scramble – teams have correct names when many teams created", () => {
+it("scramble – teams have correct names when many teams created", () => {
   const people: Person[] = Array.from({ length: 5 }, (_, i) => makeMember(`P${i}`, {}));
   const teams = scramble(people, [], makeConfig({ mode: "teamCount", teamCount: 5 }));
-  assertEquals(teams.map((t) => t.name), ["Team 1", "Team 2", "Team 3", "Team 4", "Team 5"]);
+  expect(teams.map((t) => t.name)).toEqual(["Team 1", "Team 2", "Team 3", "Team 4", "Team 5"]);
 });
 
-Deno.test("scramble – two-criteria balance preserves all global counts", () => {
+it("scramble – two-criteria balance preserves all global counts", () => {
   // 12 people: 6F/6M, 4 per entity (ENG/HR/MKT) → 3 teams of 4
   const people: Person[] = [
     makeMember("F-ENG-1", { gender: "female", entity: "ENG" }),
@@ -466,13 +465,13 @@ Deno.test("scramble – two-criteria balance preserves all global counts", () =>
   // Total counts must be preserved
   const totalFemale = teams.flatMap((t) => t.members).filter((p) => p.criteria["gender"] === "female").length;
   const totalMale = teams.flatMap((t) => t.members).filter((p) => p.criteria["gender"] === "male").length;
-  assertEquals(totalFemale, 6);
-  assertEquals(totalMale, 6);
+  expect(totalFemale).toEqual(6);
+  expect(totalMale).toEqual(6);
 
   // Each team metrics must be defined for both criteria
   for (const team of teams) {
     const keys = team.metrics.map((m) => m.key).sort();
-    assertEquals(keys, ["entity", "gender"]);
+    expect(keys).toEqual(["entity", "gender"]);
   }
 });
 
@@ -480,15 +479,14 @@ Deno.test("scramble – two-criteria balance preserves all global counts", () =>
 // computeMetrics – createTestTeam integration
 // ---------------------------------------------------------------------------
 
-Deno.test("computeMetrics – createTestTeam with pre-set members", () => {
+it("computeMetrics – createTestTeam with pre-set members", () => {
   const members: Person[] = [
     makeMember("A", { level: "senior" }),
     makeMember("B", { level: "junior" }),
     makeMember("C", { level: "senior" }),
   ];
-  const _team: Team = createTestTeam({ members });
   const criteria: CriteriaField[] = [{ key: "level", label: "Level", values: ["senior", "junior"] }];
   const dist = computeMetrics(members, criteria, ["level"]);
-  assertEquals(dist[0].counts["senior"], 2);
-  assertEquals(dist[0].counts["junior"], 1);
+  expect(dist[0].counts["senior"]).toEqual(2);
+  expect(dist[0].counts["junior"]).toEqual(1);
 });

@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { expect, it } from "vitest";
 import { createBalancedTestPopulation, createTestCriteriaField, createTestPerson, createTestTeam } from "../core/testHelpers.ts";
 import { createTeamsCsv } from "../core/csvExport.ts";
 
@@ -6,7 +6,7 @@ import { createTeamsCsv } from "../core/csvExport.ts";
 // CSV Export Tests
 // ---------------------------------------------------------------------------
 
-Deno.test("useExport – CSV: basic export with headers and data", () => {
+it("useExport – CSV: basic export with headers and data", () => {
   const person1 = createTestPerson({
     displayName: "Alice Martin",
     criteria: { gender: "Female", entity: "MKT" },
@@ -29,15 +29,15 @@ Deno.test("useExport – CSV: basic export with headers and data", () => {
   const csv = createTeamsCsv([team], criteria);
 
   // Should contain header
-  assertEquals(csv.includes('"name","gender","entity","team"'), true);
+  expect(csv.includes('"name","gender","entity","team"')).toEqual(true);
 
   // Should contain escaped data
-  assertEquals(csv.includes('"Alice Martin"'), true);
-  assertEquals(csv.includes('"Bob Dupont"'), true);
-  assertEquals(csv.includes('"Team A"'), true);
+  expect(csv.includes('"Alice Martin"')).toEqual(true);
+  expect(csv.includes('"Bob Dupont"')).toEqual(true);
+  expect(csv.includes('"Team A"')).toEqual(true);
 });
 
-Deno.test("useExport – CSV: escapes quotes in names correctly", () => {
+it("useExport – CSV: escapes quotes in names correctly", () => {
   const person = createTestPerson({
     displayName: 'John "Johnny" Doe',
     criteria: { entity: "IT" },
@@ -55,10 +55,10 @@ Deno.test("useExport – CSV: escapes quotes in names correctly", () => {
   const csv = createTeamsCsv([team], criteria);
 
   // Quotes should be doubled: "Johnny" becomes ""Johnny""
-  assertEquals(csv.includes('"John ""Johnny"" Doe"'), true);
+  expect(csv.includes('"John ""Johnny"" Doe"')).toEqual(true);
 });
 
-Deno.test("useExport – CSV: handles missing criteria values", () => {
+it("useExport – CSV: handles missing criteria values", () => {
   const person = createTestPerson({
     displayName: "Alice",
     criteria: { gender: "Female" },
@@ -80,10 +80,10 @@ Deno.test("useExport – CSV: handles missing criteria values", () => {
   // Missing value should be empty in CSV
   const lines = csv.split("\n");
   const dataLine = lines[1];
-  assertEquals(dataLine.includes('""'), true); // Empty cell for missing entity
+  expect(dataLine.includes('""')).toEqual(true); // Empty cell for missing entity
 });
 
-Deno.test("useExport – CSV: multiple teams with correct distribution", () => {
+it("useExport – CSV: multiple teams with correct distribution", () => {
   const person1 = createTestPerson({ displayName: "Alice", criteria: {} });
   const person2 = createTestPerson({ displayName: "Bob", criteria: {} });
   const person3 = createTestPerson({ displayName: "Charlie", criteria: {} });
@@ -100,16 +100,16 @@ Deno.test("useExport – CSV: multiple teams with correct distribution", () => {
   const csv = createTeamsCsv([team1, team2], []);
 
   // All people should be present
-  assertEquals(csv.includes('"Alice"'), true);
-  assertEquals(csv.includes('"Bob"'), true);
-  assertEquals(csv.includes('"Charlie"'), true);
+  expect(csv.includes('"Alice"')).toEqual(true);
+  expect(csv.includes('"Bob"')).toEqual(true);
+  expect(csv.includes('"Charlie"')).toEqual(true);
 
   // Team assignments should be correct
   const lines = csv.split("\n");
-  assertEquals(lines.length, 4); // header + 3 people
+  expect(lines.length).toEqual(4); // header + 3 people
 });
 
-Deno.test("useExport – CSV: column order matches (name, criteria..., team)", () => {
+it("useExport – CSV: column order matches (name, criteria..., team)", () => {
   const person = createTestPerson({
     displayName: "Test",
     criteria: { gender: "M", entity: "IT", dept: "Dev" },
@@ -132,10 +132,10 @@ Deno.test("useExport – CSV: column order matches (name, criteria..., team)", (
 
   // Header should be in order: name, gender, entity, dept, team
   const expected = '"name","gender","entity","dept","team"';
-  assertEquals(header, expected);
+  expect(header).toEqual(expected);
 });
 
-Deno.test("useExport – CSV: empty teams list produces header only", () => {
+it("useExport – CSV: empty teams list produces header only", () => {
   const criteria = [
     createTestCriteriaField({ key: "gender", label: "Gender", values: [] }),
   ];
@@ -144,11 +144,11 @@ Deno.test("useExport – CSV: empty teams list produces header only", () => {
   const lines = csv.split("\n");
 
   // Should have header with no data rows
-  assertEquals(lines.length, 1);
-  assertEquals(lines[0], '"name","gender","team"');
+  expect(lines.length).toEqual(1);
+  expect(lines[0]).toEqual('"name","gender","team"');
 });
 
-Deno.test("useExport – CSV: special characters in names handled correctly", () => {
+it("useExport – CSV: special characters in names handled correctly", () => {
   const person = createTestPerson({
     displayName: "José García, Jr.",
     criteria: { entity: "MKT" },
@@ -166,10 +166,10 @@ Deno.test("useExport – CSV: special characters in names handled correctly", ()
   const csv = createTeamsCsv([team], criteria);
 
   // Special chars should be preserved
-  assertEquals(csv.includes("José García, Jr."), true);
+  expect(csv.includes("José García, Jr.")).toEqual(true);
 });
 
-Deno.test("useExport – CSV: balanced population export", () => {
+it("useExport – CSV: balanced population export", () => {
   const { people, criteria } = createBalancedTestPopulation(8);
 
   const team1 = createTestTeam({
@@ -185,19 +185,19 @@ Deno.test("useExport – CSV: balanced population export", () => {
   const lines = csv.split("\n");
 
   // Header + 8 people
-  assertEquals(lines.length, 9);
+  expect(lines.length).toEqual(9);
 
   // All criteria should be in header
-  assertEquals(csv.includes('"gender"'), true);
-  assertEquals(csv.includes('"entity"'), true);
+  expect(csv.includes('"gender"')).toEqual(true);
+  expect(csv.includes('"entity"')).toEqual(true);
 });
 
-Deno.test("useExport – CSV: neutralizes spreadsheet formulas", () => {
+it("useExport – CSV: neutralizes spreadsheet formulas", () => {
   const person = createTestPerson({ displayName: '=HYPERLINK("https://example.test")', criteria: { note: "+1" } });
   const team = createTestTeam({ name: "@command", members: [person] });
   const criteria = [createTestCriteriaField({ key: "note", label: "Note", values: [] })];
   const csv = createTeamsCsv([team], criteria);
-  assertEquals(csv.includes("'=HYPERLINK"), true);
-  assertEquals(csv.includes("'+1"), true);
-  assertEquals(csv.includes("'@command"), true);
+  expect(csv.includes("'=HYPERLINK")).toEqual(true);
+  expect(csv.includes("'+1")).toEqual(true);
+  expect(csv.includes("'@command")).toEqual(true);
 });

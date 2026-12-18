@@ -1,56 +1,49 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import { expect, it } from "vitest";
 import { parseCSV } from "../core/csvParser.ts";
 import { computeQuality, scramble } from "../core/scramble.ts";
-import { createBalancedTestPopulation, createTestCriteriaField, createTestPerson } from "../core/testHelpers.ts";
+import { createBalancedTestPopulation } from "../core/testHelpers.ts";
 import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
 
 // ---------------------------------------------------------------------------
 // Tests simulating useAppState orchestration
 // ---------------------------------------------------------------------------
 
-Deno.test("useAppState – CSV load: valid file parses successfully", () => {
+it("useAppState – CSV load: valid file parses successfully", () => {
   const csv = `firstName,lastName,gender
 Alice,Martin,female
 Bob,Dupont,male`;
 
   const result = parseCSV(csv);
-  assertEquals(result.people.length, 2);
-  assertEquals(result.criteria.length, 1);
-  assertEquals(result.criteria[0].key, "gender");
+  expect(result.people.length).toEqual(2);
+  expect(result.criteria.length).toEqual(1);
+  expect(result.criteria[0].key).toEqual("gender");
 });
 
-Deno.test("useAppState – CSV load: invalid CSV throws error", () => {
+it("useAppState – CSV load: invalid CSV throws error", () => {
   const invalidCsv = `firstName,lastName,gender
 Alice,Martin
 Bob,Dupont,male`;
 
-  assertThrows(
-    () => parseCSV(invalidCsv),
-    Error,
-  );
+  expect(() => parseCSV(invalidCsv)).toThrow(Error);
 });
 
-Deno.test("useAppState – CSV load: empty CSV returns empty lists", () => {
+it("useAppState – CSV load: empty CSV returns empty lists", () => {
   const emptyCsv = `firstName,lastName,gender`;
 
   const result = parseCSV(emptyCsv);
-  assertEquals(result.people.length, 0);
-  assertEquals(result.criteria.length, 0);
+  expect(result.people.length).toEqual(0);
+  expect(result.criteria.length).toEqual(0);
 });
 
-Deno.test("useAppState – CSV load: missing name column throws error", () => {
+it("useAppState – CSV load: missing name column throws error", () => {
   const noCsv = `gender,entity
 female,MKT
 male,OPS`;
 
-  assertThrows(
-    () => parseCSV(noCsv),
-    Error,
-    "name column",
-  );
+  expect(() => parseCSV(noCsv)).toThrow("name column");
 });
 
-Deno.test("useAppState – State transition: load CSV then scramble", () => {
+it("useAppState – State transition: load CSV then scramble", () => {
   const csv = `firstName,lastName,gender,entity
 Alice,Martin,female,MKT
 Bob,Dupont,male,OPS
@@ -59,7 +52,7 @@ Diana,Moreau,female,ENG`;
 
   // Load
   const { people, criteria } = parseCSV(csv);
-  assertEquals(people.length, 4);
+  expect(people.length).toEqual(4);
 
   // Scramble
   const config: ScramblerConfig = {
@@ -69,12 +62,12 @@ Diana,Moreau,female,ENG`;
     balanceCriteria: criteria.map((c) => c.key),
   };
   const teams = scramble(people, criteria, config);
-  assertEquals(teams.length, 2);
-  assertEquals(teams[0].members.length, 2);
-  assertEquals(teams[1].members.length, 2);
+  expect(teams.length).toEqual(2);
+  expect(teams[0].members.length).toEqual(2);
+  expect(teams[1].members.length).toEqual(2);
 });
 
-Deno.test("useAppState – Scramble flow: computes quality after scramble", () => {
+it("useAppState – Scramble flow: computes quality after scramble", () => {
   const { people, criteria } = createBalancedTestPopulation(20);
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -86,12 +79,12 @@ Deno.test("useAppState – Scramble flow: computes quality after scramble", () =
   const teams = scramble(people, criteria, config);
   const quality = computeQuality(teams, config.balanceCriteria, criteria);
 
-  assertEquals(quality.criteria.length > 0, true);
-  assertEquals(quality.overall >= 0, true);
-  assertEquals(quality.overall <= 1, true);
+  expect(quality.criteria.length > 0).toEqual(true);
+  expect(quality.overall >= 0).toEqual(true);
+  expect(quality.overall <= 1).toEqual(true);
 });
 
-Deno.test("useAppState – Team operation: rename updates team name", () => {
+it("useAppState – Team operation: rename updates team name", () => {
   const { people, criteria } = createBalancedTestPopulation(4);
   const teams = scramble(people, criteria, {
     mode: "teamCount",
@@ -102,11 +95,11 @@ Deno.test("useAppState – Team operation: rename updates team name", () => {
 
   const renamed = teams.map((t) => t.id === teams[0].id ? { ...t, name: "New Name" } : t);
 
-  assertEquals(renamed[0].name, "New Name");
-  assertEquals(renamed[1].name, teams[1].name); // Should be unchanged
+  expect(renamed[0].name).toEqual("New Name");
+  expect(renamed[1].name).toEqual(teams[1].name); // Should be unchanged
 });
 
-Deno.test("useAppState – Team operation: cycle emoji", () => {
+it("useAppState – Team operation: cycle emoji", () => {
   const { people } = createBalancedTestPopulation(2);
   const EMOJIS = ["🚀", "🎯", "⚡"];
 
@@ -127,10 +120,10 @@ Deno.test("useAppState – Team operation: cycle emoji", () => {
     return { ...t, emoji: next };
   });
 
-  assertEquals(cycled[0].emoji, EMOJIS[1]);
+  expect(cycled[0].emoji).toEqual(EMOJIS[1]);
 });
 
-Deno.test("useAppState – Team operation: move member between teams", () => {
+it("useAppState – Team operation: move member between teams", () => {
   const { people, criteria } = createBalancedTestPopulation(4);
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -155,11 +148,11 @@ Deno.test("useAppState – Team operation: move member between teams", () => {
     return t;
   });
 
-  assertEquals(updated[0].members.length, source.members.length - 1);
-  assertEquals(updated[1].members.length, dest.members.length + 1);
+  expect(updated[0].members.length).toEqual(source.members.length - 1);
+  expect(updated[1].members.length).toEqual(dest.members.length + 1);
 });
 
-Deno.test("useAppState – Reset: loading new CSV clears teams", () => {
+it("useAppState – Reset: loading new CSV clears teams", () => {
   const csv1 = `firstName,lastName
 Alice,Martin
 Bob,Dupont`;
@@ -170,11 +163,11 @@ Charlie,Lefevre`;
   const result1 = parseCSV(csv1);
   const result2 = parseCSV(csv2);
 
-  assertEquals(result1.people.length, 2);
-  assertEquals(result2.people.length, 1);
+  expect(result1.people.length).toEqual(2);
+  expect(result2.people.length).toEqual(1);
 });
 
-Deno.test("useAppState – Edge case: scramble with single person", () => {
+it("useAppState – Edge case: scramble with single person", () => {
   const { people, criteria } = createBalancedTestPopulation(1);
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -184,11 +177,11 @@ Deno.test("useAppState – Edge case: scramble with single person", () => {
   };
 
   const teams = scramble(people, criteria, config);
-  assertEquals(teams.length, 1);
-  assertEquals(teams[0].members.length, 1);
+  expect(teams.length).toEqual(1);
+  expect(teams[0].members.length).toEqual(1);
 });
 
-Deno.test("useAppState – Edge case: empty people list", () => {
+it("useAppState – Edge case: empty people list", () => {
   const { criteria } = createBalancedTestPopulation(0);
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -198,5 +191,5 @@ Deno.test("useAppState – Edge case: empty people list", () => {
   };
 
   const teams = scramble([], criteria, config);
-  assertEquals(teams.length, 0);
+  expect(teams.length).toEqual(0);
 });
