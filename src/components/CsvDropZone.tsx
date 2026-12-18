@@ -89,24 +89,26 @@ export function CsvDropZone({ onLoad, error, fileName, compact }: Props) {
         >
           <UploadCloud className="size-6 shrink-0 opacity-60" aria-hidden />
           <span className="text-sm text-center leading-snug">
-            {fileName
-              ? (
-                <>
-                  <strong className="opacity-100">{fileName}</strong>
-                  <br />
-                  <span className="opacity-50 text-xs">drop or click to replace</span>
-                </>
-              )
-              : (
-                <>
-                  <strong>Drop a CSV here</strong>
-                  <br />
-                  <span className="opacity-50 text-xs">or click to browse</span>
-                </>
-              )}
+            {fileName ? (
+              <>
+                <strong className="opacity-100">{fileName}</strong>
+                <br />
+                <span className="opacity-50 text-xs">drop or click to replace</span>
+              </>
+            ) : (
+              <>
+                <strong>Drop a CSV here</strong>
+                <br />
+                <span className="opacity-50 text-xs">or click to browse</span>
+              </>
+            )}
           </span>
         </button>
-        {displayError && <p id="csv-upload-error" className="text-xs text-error mt-1" role="alert" aria-live="polite">{displayError}</p>}
+        {displayError && (
+          <p id="csv-upload-error" className="text-xs text-error mt-1" role="alert" aria-live="polite">
+            {displayError}
+          </p>
+        )}
       </div>
     );
   }
@@ -138,17 +140,15 @@ export function CsvDropZone({ onLoad, error, fileName, compact }: Props) {
       >
         <span className="flex items-center gap-3 text-sm opacity-70">
           <UploadCloud className="size-6 shrink-0" aria-hidden="true" />
-          {fileName
-            ? (
-              <span>
-                <strong className="opacity-100">{fileName}</strong>&nbsp;loaded — drop or click to replace
-              </span>
-            )
-            : (
-              <span>
-                <strong>Drop a CSV file here</strong> or click to browse
-              </span>
-            )}
+          {fileName ? (
+            <span>
+              <strong className="opacity-100">{fileName}</strong>&nbsp;loaded — drop or click to replace
+            </span>
+          ) : (
+            <span>
+              <strong>Drop a CSV file here</strong> or click to browse
+            </span>
+          )}
         </span>
       </button>
       {displayError && (

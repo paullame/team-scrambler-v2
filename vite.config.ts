@@ -4,11 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig({
-  plugins: [
-    cloudflare(),
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [cloudflare(), react(), tailwindcss()],
   optimizeDeps: {
     include: ["react/jsx-runtime"],
   },

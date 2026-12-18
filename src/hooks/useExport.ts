@@ -11,11 +11,7 @@ import { createTeamsCsv } from "../core/csvExport.ts";
  * @param criteria  All criteria fields (used to build CSV column headers).
  * @param gridRef   A ref attached to the team-cards grid DOM node (for PNG).
  */
-export function useExport(
-  teams: Team[],
-  criteria: CriteriaField[],
-  gridRef: React.RefObject<HTMLDivElement | null>,
-) {
+export function useExport(teams: Team[], criteria: CriteriaField[], gridRef: React.RefObject<HTMLDivElement | null>) {
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string>();
 
@@ -25,10 +21,7 @@ export function useExport(
     setExportError(undefined);
     const csv = createTeamsCsv(teams, criteria);
 
-    trigger(
-      new Blob([csv], { type: "text/csv;charset=utf-8;" }),
-      "teams.csv",
-    );
+    trigger(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "teams.csv");
   }
 
   // ── PNG ──────────────────────────────────────────────────────────────────

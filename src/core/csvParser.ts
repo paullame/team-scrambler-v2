@@ -6,14 +6,7 @@ import { normalizeCriterionValue } from "./criteria.ts";
  * Column names (lower-cased) that are treated as name fields rather than
  * balancing criteria.
  */
-const NAME_COLUMNS = new Set([
-  "firstname",
-  "lastname",
-  "displayname",
-  "name",
-  "fullname",
-  "email",
-]);
+const NAME_COLUMNS = new Set(["firstname", "lastname", "displayname", "name", "fullname", "email"]);
 const MAX_PARTICIPANTS = 5000;
 
 /**
@@ -25,11 +18,7 @@ const MAX_PARTICIPANTS = 5000;
  *   4. `email`
  *   5. Fallback: row index label
  */
-function resolveDisplayName(
-  row: Record<string, string>,
-  headers: string[],
-  fallback: string,
-): string {
+function resolveDisplayName(row: Record<string, string>, headers: string[], fallback: string): string {
   const lower = (key: string) => headers.find((h) => h.toLowerCase() === key.toLowerCase()) ?? "";
 
   const col = (key: string) => row[lower(key)]?.trim() ?? "";
@@ -102,23 +91,16 @@ export function parseCSV(text: string): ParsedCSV {
   }
 
   // Partition headers into name columns and criteria columns.
-  const criteriaKeys = headers.filter(
-    (h) => !NAME_COLUMNS.has(h.toLowerCase()),
-  );
+  const criteriaKeys = headers.filter((h) => !NAME_COLUMNS.has(h.toLowerCase()));
 
   // Validate that we can derive a name from the available headers.
   const hasNameColumn = headers.some((h) => NAME_COLUMNS.has(h.toLowerCase()));
   if (!hasNameColumn) {
-    throw new Error(
-      "CSV must contain at least one name column " +
-        "(firstName, lastName, displayName, name, fullName, or email).",
-    );
+    throw new Error("CSV must contain at least one name column (firstName, lastName, displayName, name, fullName, or email).");
   }
 
   // Collect unique values per criterion as we iterate rows.
-  const valuesMap = new Map<string, Map<string, string>>(
-    criteriaKeys.map((key) => [key, new Map<string, string>()]),
-  );
+  const valuesMap = new Map<string, Map<string, string>>(criteriaKeys.map((key) => [key, new Map<string, string>()]));
 
   const people: Participant[] = rows.map((row, i) => {
     const displayName = resolveDisplayName(row, headers, `Person ${i + 1}`);

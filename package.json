@@ -9,9 +9,12 @@
     "preview": "vite preview",
     "deploy": "cf deploy",
     "check": "tsc --noEmit",
+    "lint": "oxlint src e2e vite.config.ts vitest.config.ts playwright.config.ts cloudflare.config.ts",
+    "format": "oxfmt src e2e vite.config.ts vitest.config.ts playwright.config.ts tsconfig.json cloudflare.config.ts",
+    "format:check": "oxfmt --check src e2e vite.config.ts vitest.config.ts playwright.config.ts tsconfig.json cloudflare.config.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "ci": "npm run check && npm run test && npm run build && npm run test:e2e"
+    "ci": "npm run format:check && npm run lint && npm run check && npm run test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "daisyui": "^5.8.3",
@@ -35,6 +38,8 @@
     "@vitejs/plugin-react": "^6.3.1",
     "cf": "^1.2.0",
     "happy-dom": "^21.0.4",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

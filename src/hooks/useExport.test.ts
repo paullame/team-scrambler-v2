@@ -48,9 +48,7 @@ it("useExport – CSV: escapes quotes in names correctly", () => {
     members: [person],
   });
 
-  const criteria = [
-    createTestCriteriaField({ key: "entity", label: "Entity", values: ["IT"] }),
-  ];
+  const criteria = [createTestCriteriaField({ key: "entity", label: "Entity", values: ["IT"] })];
 
   const csv = createTeamsCsv([team], criteria);
 
@@ -136,9 +134,7 @@ it("useExport – CSV: column order matches (name, criteria..., team)", () => {
 });
 
 it("useExport – CSV: empty teams list produces header only", () => {
-  const criteria = [
-    createTestCriteriaField({ key: "gender", label: "Gender", values: [] }),
-  ];
+  const criteria = [createTestCriteriaField({ key: "gender", label: "Gender", values: [] })];
 
   const csv = createTeamsCsv([], criteria);
   const lines = csv.split("\n");
@@ -159,9 +155,7 @@ it("useExport – CSV: special characters in names handled correctly", () => {
     members: [person],
   });
 
-  const criteria = [
-    createTestCriteriaField({ key: "entity", label: "Entity", values: [] }),
-  ];
+  const criteria = [createTestCriteriaField({ key: "entity", label: "Entity", values: [] })];
 
   const csv = createTeamsCsv([team], criteria);
 

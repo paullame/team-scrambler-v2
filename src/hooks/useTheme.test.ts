@@ -9,10 +9,7 @@ type Theme = "egg" | "egg-dark";
 /**
  * Extract theme logic from useTheme for testing.
  */
-function getInitialTheme(
-  storageValue: string | null,
-  prefersDark: boolean,
-): Theme {
+function getInitialTheme(storageValue: string | null, prefersDark: boolean): Theme {
   if (storageValue === "egg" || storageValue === "egg-dark") {
     return storageValue;
   }

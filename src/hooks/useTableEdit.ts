@@ -14,11 +14,7 @@ function blankParticipant(criteria: CriteriaField[]): Participant {
  * Calls `onChange` with the updated full list whenever a commit or delete
  * operation succeeds.
  */
-export function useTableEdit(
-  people: Participant[],
-  criteria: CriteriaField[],
-  onChange: (people: Participant[]) => void,
-) {
+export function useTableEdit(people: Participant[], criteria: CriteriaField[], onChange: (people: Participant[]) => void) {
   const [editId, setEditId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Participant | null>(null);
   const [addingRow, setAddingRow] = useState(false);
@@ -43,7 +39,7 @@ export function useTableEdit(
   }
 
   function setDraftField(key: string, value: string) {
-    setEditDraft((d) => d ? key === "displayName" ? { ...d, displayName: value } : { ...d, criteria: { ...d.criteria, [key]: value } } : d);
+    setEditDraft((d) => (d ? (key === "displayName" ? { ...d, displayName: value } : { ...d, criteria: { ...d.criteria, [key]: value } }) : d));
   }
 
   // ── Delete ────────────────────────────────────────────────────────────
@@ -66,15 +62,12 @@ export function useTableEdit(
 
   function commitAdd() {
     if (!newDraft.displayName.trim()) return;
-    onChange([
-      ...people,
-      { ...newDraft, displayName: newDraft.displayName.trim() },
-    ]);
+    onChange([...people, { ...newDraft, displayName: newDraft.displayName.trim() }]);
     setAddingRow(false);
   }
 
   function setNewField(key: string, value: string) {
-    setNewDraft((d) => key === "displayName" ? { ...d, displayName: value } : { ...d, criteria: { ...d.criteria, [key]: value } });
+    setNewDraft((d) => (key === "displayName" ? { ...d, displayName: value } : { ...d, criteria: { ...d.criteria, [key]: value } }));
   }
 
   return {
