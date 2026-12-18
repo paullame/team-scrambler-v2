@@ -21,7 +21,7 @@ export function useTableSort(people: Participant[], _criteria: CriteriaField[]) 
     }
   }
 
-  const sorted = [...people].sort((a, b) => {
+  const sorted = people.toSorted((a, b) => {
     const av = sortKey === "displayName" ? a.displayName : (a.criteria[sortKey] ?? "");
     const bv = sortKey === "displayName" ? b.displayName : (b.criteria[sortKey] ?? "");
     const cmp = av.localeCompare(bv, undefined, { sensitivity: "base" });
