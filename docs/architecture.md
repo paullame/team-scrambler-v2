@@ -59,7 +59,7 @@ flowchart TB
             State["React State\nInputs + immutable result run"]
         end
         
-        Server["Deno Server\nStatic File Server"]
+        Server["Cloudflare Workers\nStatic Assets + SPA Fallback"]
         
         Storage[("Browser Storage\nlocalStorage")]
     end
@@ -87,7 +87,7 @@ flowchart TB
 | Container           | Technology                                  | Responsibility                                         | Persistence      |
 | ------------------- | ------------------------------------------- | ------------------------------------------------------ | ---------------- |
 | **SPA (Client)**    | React 19, TypeScript, Tailwind CSS, daisyui | User interface, CSV parsing, team scrambling algorithm | None (in-memory) |
-| **Deno Server**     | Deno 2.x, @std/http                         | Serves static files from `/dist`                       | None             |
+| **Cloudflare Workers** | Workers Static Assets, `cf` CLI          | Serves static files with SPA fallback, security headers | None             |
 | **Browser Storage** | localStorage                                | Theme preference                                       | Persistent       |
 
 ---
@@ -186,39 +186,39 @@ flowchart TB
         Vite["Vite Dev Server\n:5173"]
     end
     
-    subgraph Prod["Production"]
-        Deno["Deno Runtime\n:8000"]
-        Dist[("/dist\nStatic Files")]
+    subgraph CI["CI/CD (GitHub Actions)"]
+        Test["Test + Build"]
+        Deploy["cf deploy"]
     end
     
-    subgraph Deploy["Deployment Options"]
-        GH["GitHub Pages\nStatic Hosting"]
-        Netlify["Netlify\nStatic Hosting"]
-        DenoDeploy["Deno Deploy\nServerless"]
+    subgraph Prod["Production (Cloudflare)"]
+        CF["Cloudflare Workers\nStatic Assets"]
+        CDN["Cloudflare CDN\nGlobal Edge Network"]
+        Domain["team-scrambler.paularoid.me\nCustom Domain"]
     end
 
-    L -->|deno task dev| Vite
+    L -->|npm run dev| Vite
     Vite -->|Hot Reload| L
     
-    Deno -->|serveDir| Dist
-    
-    Dist -->|deploy| GH
-    Dist -->|deploy| Netlify
-    Dist -->|deploy| DenoDeploy
+    Test -->|on push to main| Deploy
+    Deploy -->|Workers Static Assets| CF
+    CF -->|serves via| CDN
+    CDN -->|HTTPS| Domain
 
     style Dev fill:#9f9,stroke:#333
+    style CI fill:#ff9,stroke:#333
     style Prod fill:#bbf,stroke:#333
-    style Deploy fill:#ff9,stroke:#333
 ```
 
-### Deployment Options
+### Deployment
 
-| Environment            | Command           | Hosting                            |
-| ---------------------- | ----------------- | ---------------------------------- |
-| **Development**        | `deno task dev`   | Local Vite server on port 5173     |
-| **Production Build**   | `deno task build` | Generates static files in `/dist`  |
-| **Local Preview**      | `deno task serve` | Deno server on port 8000           |
-| **Production Hosting** | Any static host   | GitHub Pages, Netlify, Deno Deploy |
+| Environment            | Command           | Hosting                              |
+| ---------------------- | ----------------- | ------------------------------------ |
+| **Development**        | `npm run dev`     | Local Vite server on port 5173       |
+| **Production Build**   | `npm run build`   | Generates Build Output v1 in `.cloudflare/output` |
+| **Deploy**             | `npm run deploy`  | `cf deploy` to Cloudflare Workers    |
+| **CI/CD**              | GitHub Actions    | Auto-deploys on push to `main`       |
+| **Production URL**     | Custom domain     | `https://team-scrambler.paularoid.me` |
 
 ---
 
@@ -245,18 +245,21 @@ flowchart LR
 
 ## Technology Stack
 
-| Layer          | Technology    | Version  | Purpose                       |
-| -------------- | ------------- | -------- | ----------------------------- |
-| **Runtime**    | Deno          | 2.x      | JavaScript/TypeScript runtime |
-| **Framework**  | React         | 19.2.x   | UI component library          |
-| **Language**   | TypeScript    | 5.x      | Type-safe JavaScript          |
-| **Styling**    | Tailwind CSS  | 4.3.x    | Utility-first CSS             |
-| **UI Library** | daisyUI       | 5.5.x    | Tailwind component library    |
-| **Build Tool** | Vite          | 8.0.x    | Frontend tooling              |
-| **Testing**    | Vitest        | 4.1.x    | Component testing             |
-| **Testing**    | Deno Test     | built-in | Core logic testing            |
-| **Icons**      | Lucide React  | 1.18.x   | Icon library                  |
-| **Export**     | html-to-image | 1.11.x   | PNG export                    |
+| Layer          | Technology            | Version  | Purpose                       |
+| -------------- | --------------------- | -------- | ----------------------------- |
+| **Runtime**    | Node.js               | 24.x     | JavaScript/TypeScript runtime |
+| **Framework**  | React                 | 19.3.x   | UI component library          |
+| **Language**   | TypeScript            | 7.x      | Type-safe JavaScript          |
+| **Styling**    | Tailwind CSS          | 4.3.x    | Utility-first CSS             |
+| **UI Library** | daisyUI               | 5.8.x    | Tailwind component library    |
+| **Build Tool** | Vite                  | 8.4.x    | Frontend tooling              |
+| **Testing**    | Vitest                | 5.1.x    | Unit + component testing      |
+| **E2E Testing**| Playwright            | 1.66.x   | Browser workflow testing      |
+| **Icons**      | Lucide React          | 1.94.x   | Icon library                  |
+| **Export**     | html-to-image         | 1.11.x   | PNG export                    |
+| **CSV Parsing**| papaparse             | 5.7.x    | CSV file parsing              |
+| **Deployment** | Cloudflare Workers    | Static Assets | Edge hosting + CDN        |
+| **CLI**        | `cf` (Cloudflare CLI) | 1.2.x    | Deployment and resource management |
 
 ---
 
@@ -265,7 +268,7 @@ flowchart LR
 | Characteristic         | Description                                                 |
 | ---------------------- | ----------------------------------------------------------- |
 | **Architecture Style** | Single-Page Application (SPA)                               |
-| **Deployment Model**   | Static site (can run anywhere)                              |
+| **Deployment Model**   | Cloudflare Workers Static Assets (global edge CDN) |
 | **State Management**   | React input state plus immutable generated-result snapshots |
 | **Data Storage**       | In-memory (no server persistence)                           |
 | **Routing**            | None; the current application has one screen                |

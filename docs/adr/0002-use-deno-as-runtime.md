@@ -1,6 +1,6 @@
 # 0002: Use Deno as Runtime
 
-- **Status**: Accepted
+- **Status**: Superseded by [0008: Migrate from Deno to Node.js](0008-migrate-from-deno-to-nodejs.md)
 - **Date**: 2025-02-21
 
 ## Context
