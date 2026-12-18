@@ -8,8 +8,9 @@ for the resulting teams.
 
 - React with TypeScript on the frontend
 - Tailwind CSS and daisyUI for styling
-- Vite for the development server
-- Deno for the TypeScript runtime and tooling
+- Vite for the development server and build
+- Node.js for the TypeScript runtime and tooling
+- Deployed on Cloudflare Workers (Static Assets) with the `cf` CLI
 
 ## Getting Started
 
@@ -18,7 +19,7 @@ for the resulting teams.
 To install the dependencies, run the following command:
 
 ```sh
-deno install --frozen
+npm install
 ```
 
 ### Run the dev server with vite
@@ -26,7 +27,7 @@ deno install --frozen
 The app uses a Vite dev server to run in development mode. To start the dev server, run the following command:
 
 ```sh
-deno task dev
+npm run dev
 ```
 
 ### Build the app
@@ -34,7 +35,15 @@ deno task dev
 To build the app for production, run the following command:
 
 ```sh
-deno task build
+npm run build
+```
+
+### Deploy to Cloudflare
+
+To deploy to Cloudflare Workers, run:
+
+```sh
+npm run deploy
 ```
 
 ### Running Tests
@@ -42,7 +51,7 @@ deno task build
 To run the tests, use the following command:
 
 ```sh
-deno task test
+npm test
 ```
 
 ## Features
@@ -124,7 +133,7 @@ analytics; participant data is not included in those events.
 Run the same checks as CI with:
 
 ```sh
-deno task ci
+npm run ci
 ```
 
-This checks formatting, linting, types, Deno and component tests, the production build, and the Playwright browser workflow.
+This checks types, unit and component tests, the production build, and the Playwright browser workflow.
