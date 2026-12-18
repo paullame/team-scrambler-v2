@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { expect, it } from "vitest";
 import { createTestPerson } from "../core/testHelpers.ts";
 
 // ---------------------------------------------------------------------------
@@ -21,7 +21,7 @@ function applySortLogic(
   });
 }
 
-Deno.test("useTableSort – sort key toggle: same key reverses direction", () => {
+it("useTableSort – sort key toggle: same key reverses direction", () => {
   // Simulate: user clicks same column twice
   let sortKey = "displayName";
   let sortDir: "asc" | "desc" = "asc";
@@ -30,16 +30,16 @@ Deno.test("useTableSort – sort key toggle: same key reverses direction", () =>
   if (sortKey === "displayName") {
     sortDir = "desc";
   }
-  assertEquals(sortDir, "desc");
+  expect(sortDir).toEqual("desc");
 
   // Second click (same column)
   if (sortKey === "displayName") {
     sortDir = sortDir === "asc" ? "desc" : "asc";
   }
-  assertEquals(sortDir, "asc");
+  expect(sortDir).toEqual("asc");
 });
 
-Deno.test("useTableSort – sort key change: different key resets to asc", () => {
+it("useTableSort – sort key change: different key resets to asc", () => {
   let sortKey = "displayName";
   let sortDir: "asc" | "desc" = "desc";
 
@@ -49,11 +49,11 @@ Deno.test("useTableSort – sort key change: different key resets to asc", () =>
     sortDir = "asc";
   }
 
-  assertEquals(sortKey, "gender");
-  assertEquals(sortDir, "asc");
+  expect(sortKey).toEqual("gender");
+  expect(sortDir).toEqual("asc");
 });
 
-Deno.test("useTableSort – apply sort: displayName ascending", () => {
+it("useTableSort – apply sort: displayName ascending", () => {
   const people = [
     createTestPerson({ displayName: "Zoe" }),
     createTestPerson({ displayName: "Alice" }),
@@ -62,12 +62,12 @@ Deno.test("useTableSort – apply sort: displayName ascending", () => {
 
   const sorted = applySortLogic(people, "displayName", "asc");
 
-  assertEquals(sorted[0].displayName, "Alice");
-  assertEquals(sorted[1].displayName, "Mike");
-  assertEquals(sorted[2].displayName, "Zoe");
+  expect(sorted[0].displayName).toEqual("Alice");
+  expect(sorted[1].displayName).toEqual("Mike");
+  expect(sorted[2].displayName).toEqual("Zoe");
 });
 
-Deno.test("useTableSort – apply sort: displayName descending", () => {
+it("useTableSort – apply sort: displayName descending", () => {
   const people = [
     createTestPerson({ displayName: "Alice" }),
     createTestPerson({ displayName: "Zoe" }),
@@ -76,12 +76,12 @@ Deno.test("useTableSort – apply sort: displayName descending", () => {
 
   const sorted = applySortLogic(people, "displayName", "desc");
 
-  assertEquals(sorted[0].displayName, "Zoe");
-  assertEquals(sorted[1].displayName, "Mike");
-  assertEquals(sorted[2].displayName, "Alice");
+  expect(sorted[0].displayName).toEqual("Zoe");
+  expect(sorted[1].displayName).toEqual("Mike");
+  expect(sorted[2].displayName).toEqual("Alice");
 });
 
-Deno.test("useTableSort – apply sort: by criteria field", () => {
+it("useTableSort – apply sort: by criteria field", () => {
   const people = [
     createTestPerson({ displayName: "A", criteria: { dept: "Sales" } }),
     createTestPerson({ displayName: "B", criteria: { dept: "IT" } }),
@@ -90,12 +90,12 @@ Deno.test("useTableSort – apply sort: by criteria field", () => {
 
   const sorted = applySortLogic(people, "dept", "asc");
 
-  assertEquals(sorted[0].criteria["dept"], "HR");
-  assertEquals(sorted[1].criteria["dept"], "IT");
-  assertEquals(sorted[2].criteria["dept"], "Sales");
+  expect(sorted[0].criteria["dept"]).toEqual("HR");
+  expect(sorted[1].criteria["dept"]).toEqual("IT");
+  expect(sorted[2].criteria["dept"]).toEqual("Sales");
 });
 
-Deno.test("useTableSort – handle missing criteria values (empty sorts first)", () => {
+it("useTableSort – handle missing criteria values (empty sorts first)", () => {
   const people = [
     createTestPerson({ criteria: { dept: "Sales" } }),
     createTestPerson({ criteria: {} }), // Missing dept
@@ -105,12 +105,12 @@ Deno.test("useTableSort – handle missing criteria values (empty sorts first)",
   const sorted = applySortLogic(people, "dept", "asc");
 
   // Empty string should come first when ascending
-  assertEquals(sorted[0].criteria["dept"] ?? "", "");
-  assertEquals(sorted[1].criteria["dept"], "IT");
-  assertEquals(sorted[2].criteria["dept"], "Sales");
+  expect(sorted[0].criteria["dept"] ?? "").toEqual("");
+  expect(sorted[1].criteria["dept"]).toEqual("IT");
+  expect(sorted[2].criteria["dept"]).toEqual("Sales");
 });
 
-Deno.test("useTableSort – case-insensitive comparison (sensitivity base)", () => {
+it("useTableSort – case-insensitive comparison (sensitivity base)", () => {
   const people = [
     createTestPerson({ displayName: "alice" }),
     createTestPerson({ displayName: "ALICE" }),
@@ -120,13 +120,10 @@ Deno.test("useTableSort – case-insensitive comparison (sensitivity base)", () 
   const sorted = applySortLogic(people, "displayName", "asc");
 
   // All variants of alice should be treated the same (no specific order guaranteed for variants)
-  assertEquals(
-    sorted.every((p) => p.displayName.toLowerCase() === "alice"),
-    true,
-  );
+  expect(sorted.every((p) => p.displayName.toLowerCase() === "alice")).toEqual(true);
 });
 
-Deno.test("useTableSort – unicode / accent handling", () => {
+it("useTableSort – unicode / accent handling", () => {
   const people = [
     createTestPerson({ displayName: "Zoë" }),
     createTestPerson({ displayName: "Zoe" }),
@@ -136,11 +133,11 @@ Deno.test("useTableSort – unicode / accent handling", () => {
   const sorted = applySortLogic(people, "displayName", "asc");
 
   // Should sort correctly with Unicode
-  assertEquals(sorted.length, 3);
-  assertEquals(sorted[0].displayName, "Zoa");
+  expect(sorted.length).toEqual(3);
+  expect(sorted[0].displayName).toEqual("Zoa");
 });
 
-Deno.test("useTableSort – stable sort: maintains relative order for equal values", () => {
+it("useTableSort – stable sort: maintains relative order for equal values", () => {
   const id1 = "id1";
   const id2 = "id2";
   const id3 = "id3";
@@ -155,19 +152,19 @@ Deno.test("useTableSort – stable sort: maintains relative order for equal valu
 
   // Both with rank="1" should maintain original order (Alice before Bob)
   const rank1Items = sorted.filter((p) => p.criteria["rank"] === "1");
-  assertEquals(rank1Items[0].id, id1);
-  assertEquals(rank1Items[1].id, id2);
+  expect(rank1Items[0].id).toEqual(id1);
+  expect(rank1Items[1].id).toEqual(id2);
 });
 
-Deno.test("useTableSort – empty list edge case", () => {
+it("useTableSort – empty list edge case", () => {
   const sorted = applySortLogic([], "displayName", "asc");
-  assertEquals(sorted.length, 0);
+  expect(sorted.length).toEqual(0);
 });
 
-Deno.test("useTableSort – single item edge case", () => {
+it("useTableSort – single item edge case", () => {
   const people = [createTestPerson({ displayName: "Solo" })];
   const sorted = applySortLogic(people, "displayName", "asc");
 
-  assertEquals(sorted.length, 1);
-  assertEquals(sorted[0].displayName, "Solo");
+  expect(sorted.length).toEqual(1);
+  expect(sorted[0].displayName).toEqual("Solo");
 });

@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { expect, it } from "vitest";
 import { parseCSV } from "../core/csvParser.ts";
 import { computeQuality, scramble } from "../core/scramble.ts";
 import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
@@ -7,7 +7,7 @@ import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
 // Integration Tests: End-to-End Workflows
 // ---------------------------------------------------------------------------
 
-Deno.test("Integration – CSV to scramble to export flow", () => {
+it("Integration – CSV to scramble to export flow", () => {
   // Step 1: Load CSV
   const csvData = `firstName,lastName,gender,entity
 Alice,Martin,Female,MKT
@@ -16,8 +16,8 @@ Charlie,Lefevre,Male,HR
 Diana,Moreau,Female,ENG`;
 
   const parsed = parseCSV(csvData);
-  assertEquals(parsed.people.length, 4);
-  assertEquals(parsed.criteria.length, 2);
+  expect(parsed.people.length).toEqual(4);
+  expect(parsed.criteria.length).toEqual(2);
 
   // Step 2: Scramble
   const config: ScramblerConfig = {
@@ -27,23 +27,23 @@ Diana,Moreau,Female,ENG`;
     balanceCriteria: ["gender", "entity"],
   };
   const teams = scramble(parsed.people, parsed.criteria, config);
-  assertEquals(teams.length, 2);
+  expect(teams.length).toEqual(2);
 
   // Step 3: Check teams are properly formed
   let totalMembers = 0;
   teams.forEach((team) => {
-    assertEquals(team.members.length > 0, true);
+    expect(team.members.length > 0).toEqual(true);
     totalMembers += team.members.length;
   });
-  assertEquals(totalMembers, 4);
+  expect(totalMembers).toEqual(4);
 
   // Step 4: Compute quality
   const quality = computeQuality(teams, config.balanceCriteria, parsed.criteria);
-  assertEquals(quality.criteria.length > 0, true);
-  assertEquals(quality.overall >= 0 && quality.overall <= 1, true);
+  expect(quality.criteria.length > 0).toEqual(true);
+  expect(quality.overall >= 0 && quality.overall <= 1).toEqual(true);
 });
 
-Deno.test("Integration – Large dataset (50 people) load and scramble", () => {
+it("Integration – Large dataset (50 people) load and scramble", () => {
   let csvData = "firstName,lastName,gender,entity\n";
   const genders = ["Male", "Female"];
   const entities = ["MKT", "OPS", "HR", "ENG", "IT"];
@@ -55,7 +55,7 @@ Deno.test("Integration – Large dataset (50 people) load and scramble", () => {
   }
 
   const parsed = parseCSV(csvData);
-  assertEquals(parsed.people.length, 50);
+  expect(parsed.people.length).toEqual(50);
 
   const config: ScramblerConfig = {
     mode: "teamCount",
@@ -65,15 +65,15 @@ Deno.test("Integration – Large dataset (50 people) load and scramble", () => {
   };
 
   const teams = scramble(parsed.people, parsed.criteria, config);
-  assertEquals(teams.length, 5);
+  expect(teams.length).toEqual(5);
 
   // Each team should have ~10 members
   teams.forEach((team) => {
-    assertEquals(team.members.length >= 9 && team.members.length <= 10, true);
+    expect(team.members.length >= 9 && team.members.length <= 10).toEqual(true);
   });
 });
 
-Deno.test("Integration – Preserve all people through scramble-modify-export", () => {
+it("Integration – Preserve all people through scramble-modify-export", () => {
   const csvData = `firstName,lastName,gender
 Alice,A,F
 Bob,B,M
@@ -99,13 +99,13 @@ Diana,D,F`;
   });
 
   // Every person should appear exactly once in teams
-  assertEquals(teamMemberIds.size, originalIds.size);
+  expect(teamMemberIds.size).toEqual(originalIds.size);
   originalIds.forEach((id) => {
-    assertEquals(teamMemberIds.has(id), true);
+    expect(teamMemberIds.has(id)).toEqual(true);
   });
 });
 
-Deno.test("Integration – Switch from teamCount to teamSize mode", () => {
+it("Integration – Switch from teamCount to teamSize mode", () => {
   const csvData = `firstName,lastName
 Person1,L1
 Person2,L2
@@ -126,10 +126,10 @@ Person8,L8`;
     balanceCriteria: [],
   };
   const teams1 = scramble(parsed.people, parsed.criteria, config1);
-  assertEquals(teams1.length, 4);
+  expect(teams1.length).toEqual(4);
   let totalCount = 0;
   teams1.forEach((t) => totalCount += t.members.length);
-  assertEquals(totalCount, 8);
+  expect(totalCount).toEqual(8);
 
   // Scenario 2: teamSize mode: ~2 per team (so 4 teams)
   const config2: ScramblerConfig = {
@@ -139,10 +139,10 @@ Person8,L8`;
     balanceCriteria: [],
   };
   const teams2 = scramble(parsed.people, parsed.criteria, config2);
-  assertEquals(teams2.length, 4);
+  expect(teams2.length).toEqual(4);
 });
 
-Deno.test("Integration – Changing balance criteria updates quality", () => {
+it("Integration – Changing balance criteria updates quality", () => {
   const csvData = `firstName,lastName,gender,entity,level
 Alice,A,F,MKT,Senior
 Bob,B,M,OPS,Junior
@@ -162,7 +162,7 @@ Diana,D,F,ENG,Junior`;
   const quality1 = computeQuality(teams, config.balanceCriteria, criteria);
 
   // Should have 1 criterion quality (gender)
-  assertEquals(quality1.criteria.length, 1);
+  expect(quality1.criteria.length).toEqual(1);
 
   // Now add entity to balance criteria
   const config2: ScramblerConfig = {
@@ -172,10 +172,10 @@ Diana,D,F,ENG,Junior`;
   const quality2 = computeQuality(teams, config2.balanceCriteria, criteria);
 
   // Should have 2 criteria qualities (gender + entity)
-  assertEquals(quality2.criteria.length, 2);
+  expect(quality2.criteria.length).toEqual(2);
 });
 
-Deno.test("Integration – Error recovery: invalid CSV followed by valid CSV", () => {
+it("Integration – Error recovery: invalid CSV followed by valid CSV", () => {
   const invalidCsv = `firstName,lastName,gender
 Alice,A
 Bob,B,M`;
@@ -186,7 +186,7 @@ Bob,B,M`;
   } catch (e) {
     error1 = e as Error;
   }
-  assertEquals(error1 !== null, true);
+  expect(error1 !== null).toEqual(true);
 
   // Now load valid CSV (should work without side effects from previous error)
   const validCsv = `firstName,lastName,gender
@@ -194,10 +194,10 @@ Alice,A,F
 Bob,B,M`;
 
   const parsed = parseCSV(validCsv);
-  assertEquals(parsed.people.length, 2);
+  expect(parsed.people.length).toEqual(2);
 });
 
-Deno.test("Integration – seed makes scrambling reproducible", () => {
+it("Integration – seed makes scrambling reproducible", () => {
   const csvData = `firstName,lastName,gender
 Person1,L1,F
 Person2,L2,M
@@ -214,10 +214,10 @@ Person4,L4,M`;
 
   const teams1 = scramble(parsed.people, parsed.criteria, config, 42);
   const teams2 = scramble(parsed.people, parsed.criteria, config, 42);
-  assertEquals(teams1, teams2);
+  expect(teams1).toEqual(teams2);
 });
 
-Deno.test("Integration – Team name changes persist through operations", () => {
+it("Integration – Team name changes persist through operations", () => {
   const { people, criteria } = parseCSV(`firstName,lastName
 Alice,A
 Bob,B`);
@@ -232,22 +232,22 @@ Bob,B`);
   // Rename first team
   teams = teams.map((t) => t.id === teams[0].id ? { ...t, name: "Alpha Squad" } : t);
 
-  assertEquals(teams[0].name, "Alpha Squad");
+  expect(teams[0].name).toEqual("Alpha Squad");
 
   // Compute quality (simulates operations on renamed teams)
   const quality = computeQuality(teams, [], criteria);
-  assertEquals(quality.overall >= 0, true);
+  expect(quality.overall >= 0).toEqual(true);
 
   // Name should still be there
-  assertEquals(teams[0].name, "Alpha Squad");
+  expect(teams[0].name).toEqual("Alpha Squad");
 });
 
-Deno.test("Integration – Emoji cycling and member swaps preserve team structure", () => {
+it("Integration – Emoji cycling and member swaps preserve team structure", () => {
   const from = "🚀";
   const to = "🎯";
 
   let emoji = from;
   const idx = [from, "🎯", "⚡"].indexOf(emoji);
   emoji = [from, "🎯", "⚡"][(idx + 1) % 3];
-  assertEquals(emoji, to);
+  expect(emoji).toEqual(to);
 });

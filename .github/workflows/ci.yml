@@ -17,16 +17,17 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Deno
-        uses: denoland/setup-deno@v2
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
         with:
-          deno-version: v2.x
+          node-version: 24
+          cache: npm
 
       - name: Install dependencies
-        run: deno install --frozen
+        run: npm ci
 
       - name: Install browser
-        run: deno run -A npm:playwright@1.62.1 install --with-deps chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Verify project
-        run: deno task ci
+        run: npm run ci
