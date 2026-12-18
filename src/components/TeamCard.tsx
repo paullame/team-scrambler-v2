@@ -36,7 +36,12 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
   }
 
   function handleNameKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") commitName();
+    if (e.key === "Enter") {
+      // Skip during IME composition (CJK input); keyCode 229 catches Safari's
+      // out-of-order confirming Enter keydown.
+      if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+      commitName();
+    }
     if (e.key === "Escape") setEditingName(null);
   }
 
