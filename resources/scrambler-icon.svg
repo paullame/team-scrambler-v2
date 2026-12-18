@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-labelledby="title description">
+  <title id="title">Team Scrambler icon</title>
+  <desc id="description">A bright yellow fried egg with an orange yolk and playful, irregular edges.</desc>
+
+  <defs>
+    <linearGradient id="white-base" x1="110" y1="75" x2="392" y2="425" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe85f"/>
+      <stop offset="0.55" stop-color="#ffd72e"/>
+      <stop offset="1" stop-color="#ff9f0b"/>
+    </linearGradient>
+    <linearGradient id="white-light" x1="162" y1="94" x2="332" y2="379" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff083"/>
+      <stop offset="0.7" stop-color="#ffe65e"/>
+      <stop offset="1" stop-color="#ffdd3e"/>
+    </linearGradient>
+    <linearGradient id="edge-shadow" x1="193" y1="336" x2="360" y2="443" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc20e"/>
+      <stop offset="1" stop-color="#ff8b08"/>
+    </linearGradient>
+    <radialGradient id="yolk" cx="0" cy="0" r="1" gradientTransform="translate(228 207) rotate(51) scale(128 126)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd638"/>
+      <stop offset="0.52" stop-color="#ffb311"/>
+      <stop offset="1" stop-color="#ff790b"/>
+    </radialGradient>
+    <linearGradient id="yolk-shadow" x1="249" y1="260" x2="270" y2="322" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff8b0a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f35e0a" stop-opacity="0.78"/>
+    </linearGradient>
+    <clipPath id="white-clip">
+      <path d="M208 93C232 87 251 59 277 49C310 37 337 49 352 84C364 112 370 117 390 123L414 130C444 139 457 164 451 193C447 211 438 224 422 239C406 254 402 268 405 288C410 315 411 338 397 361C381 388 357 396 318 390C291 386 277 384 259 393C239 403 222 425 203 441C184 457 159 458 139 447C117 435 111 414 111 390C110 363 104 344 87 330L61 311C38 293 38 265 49 243C59 223 80 216 96 202C112 188 111 171 104 146C95 114 115 89 143 88C169 87 188 98 208 93Z"/>
+    </clipPath>
+  </defs>
+
+  <path
+    d="M208 93C232 87 251 59 277 49C310 37 337 49 352 84C364 112 370 117 390 123L414 130C444 139 457 164 451 193C447 211 438 224 422 239C406 254 402 268 405 288C410 315 411 338 397 361C381 388 357 396 318 390C291 386 277 384 259 393C239 403 222 425 203 441C184 457 159 458 139 447C117 435 111 414 111 390C110 363 104 344 87 330L61 311C38 293 38 265 49 243C59 223 80 216 96 202C112 188 111 171 104 146C95 114 115 89 143 88C169 87 188 98 208 93Z"
+    fill="url(#white-base)"
+    stroke="#ff6b0a"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <path
+    d="M111 151C111 126 126 105 151 98C173 92 192 104 214 99C239 94 257 68 279 58C300 48 310 66 314 91C318 119 329 132 355 139C376 145 398 137 414 149C430 161 426 184 415 201C405 216 388 226 380 243C369 267 376 291 365 317C353 345 331 353 289 352C251 351 231 359 203 385C174 412 151 413 132 398C113 383 116 353 103 337C91 321 69 316 59 297C47 275 58 249 78 235C96 222 110 208 116 188C120 174 111 162 111 151Z"
+    fill="url(#white-light)"
+  />
+
+  <g clip-path="url(#white-clip)">
+    <path
+      d="M189 455C214 425 224 388 261 365C294 344 333 361 365 345C394 331 400 305 405 281C409 308 416 338 398 365C378 395 348 397 316 391C288 386 275 386 256 397C233 411 219 437 189 455Z"
+      fill="url(#edge-shadow)"
+      opacity="0.84"
+    />
+    <path
+      d="M318 43C339 52 348 71 357 93C367 117 376 121 403 128C434 136 451 153 454 180C445 153 427 143 405 142C380 142 352 136 338 122C321 106 320 78 318 43Z"
+      fill="#ffb70c"
+      opacity="0.64"
+    />
+  </g>
+
+  <path
+    d="M125 144C135 120 151 107 177 108C197 109 213 113 233 103C248 96 258 83 271 72"
+    fill="none"
+    stroke="#fffbd0"
+    stroke-width="19"
+    stroke-linecap="round"
+    opacity="0.86"
+  />
+  <path
+    d="M83 306C69 293 66 277 72 260C78 243 93 234 103 222C112 211 115 203 115 192C120 213 108 231 94 244C76 261 68 280 83 306Z"
+    fill="#fffbd6"
+    opacity="0.86"
+  />
+
+  <path
+    d="M337 223C350 269 326 311 285 325C242 340 192 319 174 281C153 237 172 190 210 165C248 140 294 155 321 187C329 197 334 210 337 223Z"
+    fill="url(#yolk)"
+    stroke="#ff6b0a"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M171 259C183 280 209 287 233 287C280 287 310 265 312 219C322 233 331 253 331 270C328 297 310 317 284 325C242 338 195 319 176 284C172 276 170 267 171 259Z"
+    fill="url(#yolk-shadow)"
+  />
+  <path
+    d="M192 231C197 207 209 191 228 182"
+    fill="none"
+    stroke="#fff2a2"
+    stroke-width="17"
+    stroke-linecap="round"
+    opacity="0.82"
+  />
+</svg>
