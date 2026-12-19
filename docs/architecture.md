@@ -45,9 +45,11 @@ flowchart TB
 ```mermaid
 flowchart TB
     App[App.tsx] --> State[useAppState.ts]
-    App --> Sidebar[CsvDropZone + ScenarioSettings]
+    App --> Recipes[ScenarioPicker + ExampleDatasetPicker]
+    App --> Prep[CsvDropZone + ScenarioSettings]
     App --> Participants[PeopleTable + PairConstraintEditor]
-    App --> Results[ScenarioResults]
+    App --> Stir[useStirring.ts + StirringPot.tsx]
+    App --> Results[ScenarioResults + scenario result views]
     State --> Registry[scenarios/index.ts]
     Registry --> Team[team-balancing]
     Registry --> Santa[secret-santa]
@@ -64,6 +66,7 @@ flowchart TB
 `useAppState` owns:
 
 - the participant list and derived criteria;
+- the active example or custom dataset;
 - the active scenario;
 - independent configuration and pair-rule arrays for all six scenarios;
 - a participant revision counter; and
@@ -72,6 +75,9 @@ flowchart TB
 Changing participants, settings, rules, or the active scenario invalidates the current run. Deleting participants prunes dangling rules. Each scenario's
 `generate` function snapshots its configuration and constraints into a schema-version-2 envelope containing `kind`, `seed`, `config`, `constraints`,
 `participantRevision`, and `result`.
+
+`useStirring` owns only the transient serving interaction. It lets the pot paint before solving, protects against repeat starts, cleans up frames and timers,
+and holds a successful result for a one-second minimum. `useReducedMotion` removes that added delay and the spatial animation without changing the run snapshot.
 
 Balanced Teams retains manual renaming, emoji cycling, and member moves. Moves are checked against the run's hard pair rules before the snapshot is updated.
 Other scenario results are read-only.
@@ -114,17 +120,20 @@ The TypeScript contracts are the code-level documentation. The most important en
 - [`src/scenarios/types.ts`](../src/scenarios/types.ts): the versioned run envelope and scenario definition contract.
 - [`src/scenarios/index.ts`](../src/scenarios/index.ts): registry, validation, generation, and summaries.
 - [`src/hooks/useAppState.ts`](../src/hooks/useAppState.ts): input/rule lifecycle and snapshot invalidation.
-- [`src/components/ScenarioResults.tsx`](../src/components/ScenarioResults.tsx): result-shape rendering.
+- [`src/hooks/useStirring.ts`](../src/hooks/useStirring.ts) and [`src/hooks/useReducedMotion.ts`](../src/hooks/useReducedMotion.ts): serving interaction timing and motion preferences.
+- [`src/components/ScenarioResults.tsx`](../src/components/ScenarioResults.tsx) and [`src/components/results/`](../src/components/results/): result-shape dispatch and scenario-specific diagrams.
 
 ## Data Flow
 
 ```mermaid
 flowchart LR
     CSV[CSV upload] --> Parser[csvParser]
-    Parser --> People[Participants and criteria]
+    Examples[Office and GoT curated examples] --> People[Participants and criteria]
+    Parser --> People
     People --> State[useAppState]
     Settings[Scenario settings and pair rules] --> State
-    State --> Validate[Scenario validation]
+    State --> Stir[Stirring interaction]
+    Stir --> Validate[Scenario validation]
     Validate --> Generate[Seeded scenario generation]
     Generate --> Run[Schema-v2 run snapshot]
     Run --> Results[ScenarioResults]

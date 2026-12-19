@@ -1,11 +1,11 @@
 {
   "name": "Team Scrambler",
   "short_name": "Scrambler",
-  "description": "Distribute people into balanced teams based on configurable criteria. Upload a CSV, pick your settings, get fair teams instantly.",
+  "description": "Mix people into teams, gift circles, coffee groups, introduction chains, seating plans, and speed-networking rounds.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#FFF9E8",
+  "theme_color": "#F6C945",
   "icons": [
     {
       "src": "\/android-icon-36x36.png",
