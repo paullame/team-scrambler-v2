@@ -1389,83 +1389,85 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-block-size: 360px;
+  min-block-size: 320px;
   padding: 1.5rem;
   color: var(--kitchen-muted);
   text-align: center;
 }
 
 .stirring-pot__drawing {
-  inline-size: min(280px, 82%);
+  inline-size: min(180px, 64%);
   block-size: auto;
   overflow: visible;
 }
 
-.stirring-pot__shadow {
-  fill: rgb(45 37 31 / 0.14);
+.stirring-pot__vessel {
+  fill: var(--kitchen-surface);
+  stroke: var(--kitchen-line);
+  stroke-width: 1.5;
 }
 
 .stirring-pot__handle {
   fill: none;
-  stroke: var(--crust);
-  stroke-width: 10;
+  stroke: var(--kitchen-muted);
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
-.stirring-pot__body {
-  fill: var(--sage);
-  stroke: var(--cocoa);
-  stroke-width: 3;
+.stirring-pot__basin {
+  fill: none;
+  stroke: var(--kitchen-line);
+  stroke-width: 1;
+  opacity: 0.75;
 }
 
-.stirring-pot__rim {
-  fill: var(--crust);
-  stroke: var(--cocoa);
-  stroke-width: 3;
-}
-
-.stirring-pot__contents {
-  fill: var(--yolk);
-  stroke: var(--cocoa);
-  stroke-width: 2;
-}
-
-.stirring-pot__swirl {
+.stirring-pot__liquid,
+.stirring-pot__trail {
   fill: none;
   stroke: var(--toast);
-  stroke-width: 3;
   stroke-linecap: round;
+}
+
+.stirring-pot__liquid {
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.stirring-pot__trail {
+  stroke-width: 2.5;
+  opacity: 0.72;
 }
 
 .stirring-pot__spoon {
   transform-box: view-box;
-  transform-origin: 130px 82px;
-  transform: rotate(-12deg);
+  transform-origin: 100px 100px;
+  transform: rotate(-28deg);
 }
 
 .stirring-pot__spoon-handle {
   fill: none;
   stroke: var(--crust);
-  stroke-width: 12;
+  stroke-width: 4;
   stroke-linecap: round;
 }
 
 .stirring-pot__spoon-bowl {
   fill: var(--toast);
   stroke: var(--crust);
-  stroke-width: 3;
+  stroke-width: 1.5;
 }
 
 .stirring-pot p {
-  margin: 1rem 0 0.25rem;
+  margin: 1.25rem 0 0.35rem;
   color: var(--kitchen-ink);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 400;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .stirring-pot > span {
   font-size: 0.78rem;
+  line-height: 1.5;
 }
 
 .app-footer {
@@ -1495,25 +1497,11 @@
   .prep-disclosure__chevron {
     transition: transform 180ms ease-out;
   }
-
-  .stirring-pot__spoon {
-    animation: spoon-stir 550ms ease-in-out infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .prep-disclosure__chevron[data-open="true"] {
     transform: none;
-  }
-}
-
-@keyframes spoon-stir {
-  0%,
-  100% {
-    transform: rotate(-16deg);
-  }
-  50% {
-    transform: rotate(16deg);
   }
 }
 
