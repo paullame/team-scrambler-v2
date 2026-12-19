@@ -30,6 +30,7 @@ All ADRs follow this naming convention: `NNNN-title-in-kebab-case.md` where NNNN
 | [0007](0007-scenario-boundaries-and-seeded-results.md) | Scenario Boundaries and Seeded Results | Accepted | 2026-09-03 |
 | [0008](0008-migrate-from-deno-to-nodejs.md)           | Migrate from Deno to Node.js           | Accepted | 2026-12-18 |
 | [0009](0009-deploy-to-cloudflare-workers.md)          | Deploy to Cloudflare Workers           | Accepted | 2026-12-18 |
+| [0010](0010-hard-pair-rules-and-bounded-solvers.md)   | Hard Pair Rules and Bounded Solvers    | Accepted | 2026-12-19 |
 
 ## How to Add a New ADR
 

@@ -1,8 +1,8 @@
 # Team Scrambler
 
-The **Team Scrambler** is a tool designed to distribute individuals into teams based on configurable parameters such as team size, number of teams, and
-balancing criteria (e.g., gender, entity affiliation, and management committee membership). It supports flexible configurations and provides detailed metrics
-for the resulting teams.
+The **Team Scrambler** is a browser-based tool for mixing people into teams and other social formats. It supports balanced teams, Secret Santa, Coffee
+Roulette, Introduction Chain, Seating Plan, and Speed Networking. Scenario settings control the shape of the result, while optional hard pair rules keep
+people together or apart according to the active scenario. Balanced Teams and Seating Plan also provide soft balancing criteria and quality metrics.
 
 ## Overview
 
@@ -56,6 +56,32 @@ npm test
 
 ## Features
 
+### Scenario catalog
+
+| Scenario | What it generates | Solver lens |
+| --- | --- | --- |
+| **Balanced Teams** | Capacity-limited teams with optional soft balance criteria | Partitioning |
+| **Secret Santa** | Directed gift assignments and gift circles, with optional mutual pairs | Permutations and cycle covers |
+| **Coffee Roulette** | Random pairs, plus one trio for an odd number of people | Partitioning |
+| **Introduction Chain** | One closed order in which each person introduces the next | Directed matching and Hamiltonian cycles |
+| **Seating Plan** | Capacity-limited tables with optional soft balance criteria | Partitioning |
+| **Speed Networking** | Repeat-free pairing rounds with balanced byes for odd groups | Multi-round scheduling |
+
+Each scenario keeps independent settings and pair rules. Generated runs snapshot the seed, configuration, rules, and participant revision; editing an input
+invalidates the current result so stale results are not exported.
+
+### Hard pair rules
+
+The Participants tab includes a mode-aware pair-rule editor:
+
+- **Group scenarios:** must be in the same group or different groups.
+- **Speed Networking:** must meet at least once or must never meet.
+- **Secret Santa:** must or must not gift in a specified direction; symmetric rules apply to both directions.
+- **Introduction Chain:** must or must not be adjacent, with optional direction for who introduces whom. The last-to-first link counts.
+
+Hard rules are never silently relaxed. If the rules and settings are contradictory, or a bounded search cannot find a valid result, the app reports an error
+instead of returning an invalid arrangement. See [the solver-family guide](docs/SOLVER_FAMILIES.md) for semantics, feasibility, and search limits.
+
 ### CSV Import
 
 - Drag-and-drop or click-to-upload a CSV file in the sidebar
@@ -71,34 +97,37 @@ npm test
 - Column headers are derived from the CSV — no configuration needed
 - Datalist hints suggest known values when editing a criterion cell
 
-### Scrambler Settings
+### Scenario Settings
 
-- Choose between **number of teams** mode or **team size** mode, with a live preview of the derived value
-- Checkbox list of balance criteria, auto-populated from the CSV headers — select which ones the algorithm should optimise for
+- Choose a scenario from the sidebar; each scenario exposes only its relevant settings.
+- Balanced Teams and Seating Plan choose between **number of groups** mode or **group size** mode and offer checkbox-selected soft balance criteria.
+- Secret Santa controls whether mutual gift pairs are allowed; Speed Networking controls the number of rounds.
+- The Scramble button validates the active scenario and its pair rules before creating a new seeded result.
 
-### Scrambling Algorithm
+### Solving and reproducibility
 
-Greedy assignment with a cost function — $O(n \cdot T \cdot k)$:
+The app uses constructive fast paths for unconstrained inputs and seeded, bounded backtracking for constrained cases. The four solver lenses are:
 
-1. Shuffle all people randomly
-2. For each person, assign them to the team with the lowest cost, where cost = team size (size balance) + over-representation penalties per criterion (value
-   balance)
-3. Each criterion contributes independently to a shared cost function
+1. **Partitioning** for teams, coffee pairs, and tables.
+2. **Permutations and cycle covers** for Secret Santa.
+3. **Directed matching with a Hamiltonian-cycle constraint** for Introduction Chain.
+4. **Multi-round matching schedules** for Speed Networking.
 
-See [the algorithm specification](docs/ALGORITHM.md) for the full technical details.
+Pair rules are hard constraints; balance criteria are soft objectives. Search exhaustion is reported honestly and is not treated as proof of infeasibility.
+See [the solver-family guide](docs/SOLVER_FAMILIES.md) for graph models and complexity, and [the Balanced Teams algorithm specification](docs/ALGORITHM.md)
+for its cost function and quality scoring.
 
-### Team Cards
+### Results
 
-- Results displayed as a responsive card grid, one card per team
-- Each card lists its members and shows per-criterion ratio badges (with raw count tooltip), sorted by proportion
-- Click a team name to rename it inline
-- Click the emoji to cycle through 20 animal / nature icons
-- Drag a member chip onto another team's card to move them; metrics update immediately
-- A “Move…” control provides the same action for keyboard and touch users
+- Balanced Teams and Seating Plan show responsive group cards; Coffee Roulette shows pair/trio cards.
+- Secret Santa shows giver/recipient assignments and gift circles; Introduction Chain shows the closed introduction order.
+- Speed Networking shows each round's pairs and any bye.
+- Balanced Teams cards include per-criterion ratio badges, inline renaming, emoji cycling, drag-and-drop member moves, and a keyboard/touch “Move…” control.
+- Manual team moves are rejected when they would violate a hard pair rule; other scenario results are read-only.
 
 ### Balance Quality Report
 
-Shown after each scramble, above the team cards:
+Shown after Balanced Teams or Seating Plan generation, above the group cards:
 
 - **Overall score** (0–100%) — mean of per-criterion scores
 - **Per-criterion score** with a colour-coded progress bar (green / yellow / red)
@@ -107,13 +136,13 @@ Shown after each scramble, above the team cards:
   - **Diversity mode** (many distinct values, e.g. entity, department) — measures what fraction of all distinct values appear in each team
 - Scores are normalised to the _best achievable_ result given integer constraints, not to a theoretical perfect — 100% means the algorithm did as well as
   mathematically possible
-- A ⚠️ flag with tooltip highlights criteria where perfect balance is impossible (e.g. not enough representatives to place one in every team)
+- A warning flag with tooltip highlights criteria where perfect balance is impossible (e.g. not enough representatives to place one in every team)
 
 ### Export
 
-- **Export CSV** — one row per person with a `team` column appended; downloaded as a `.csv` file
-- **Export PNG** — snapshot of the team cards grid, downloaded as a `.png` image
-- Both buttons are disabled until teams have been generated
+- **Export CSV** — scenario-aware rows: team/table/group membership, gift recipient and circle, introduction position and target, or round/partner/status.
+- **Export PNG** — snapshot of the visible result container, downloaded as a `.png` image.
+- Both buttons are disabled until a result has been generated. Export uses the current immutable run snapshot.
 
 ### Look & Feel
 
@@ -121,11 +150,11 @@ Shown after each scramble, above the team cards:
 - Light / dark theme toggle, preference persisted in `localStorage`
 - Viewport-filling no-scroll layout: sidebar panel + scrollable main area
 - Responsive: sidebar collapses into a slide-in drawer on narrow screens (RTL/LTR-aware via `dir="auto"`)
-- Team cards fade and slide in on first appearance
+- Result cards fade and slide in on first appearance
 
 ## Privacy
 
-Participant CSV data and generated teams remain in the browser and are not uploaded to the application server. The page uses Plausible for aggregate usage
+Participant CSV data and generated arrangements remain in the browser and are not uploaded to the application server. The page uses Plausible for aggregate usage
 analytics; participant data is not included in those events.
 
 ## Quality checks
@@ -136,4 +165,4 @@ Run the same checks as CI with:
 npm run ci
 ```
 
-This checks types, unit and component tests, the production build, and the Playwright browser workflow.
+This checks formatting, lint, types, unit and component tests, the production build, and the Playwright browser workflow.
