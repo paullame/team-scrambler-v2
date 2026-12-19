@@ -1,33 +1,13 @@
-import type { CriteriaField, Participant } from "../../types.ts";
+import type { CriteriaField, PairConstraint, Participant } from "../../types.ts";
 import { normalizeCriterionValue } from "../../core/criteria.ts";
+import { distributedGroupSizes, partitionParticipants } from "../../core/partition.ts";
+import { createRandomSeed, shuffled } from "../../core/random.ts";
+import type { GroupWithMetrics } from "../types.ts";
 import type { CriterionDistribution, CriterionQuality, ScrambleQuality, ScramblerConfig, Team } from "./types.ts";
 
+export { createRandomSeed } from "../../core/random.ts";
+
 export const TEAM_EMOJIS = ["🦁", "🐯", "🦊", "🐺", "🦝", "🐻", "🐼", "🐨", "🦄", "🐲", "🦅", "🦉", "🦋", "🐬", "🐙", "🦈", "🌵", "⚡", "🔥", "🌊"];
-
-export function createRandomSeed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0];
-}
-
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state += 0x6d2b79f5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffled<T>(values: T[], seed: number): T[] {
-  const result = [...values];
-  const random = seededRandom(seed);
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
 
 function displayValues(field: CriteriaField): Map<string, string> {
   return new Map(field.values.map((value) => [normalizeCriterionValue(value), value.trim()]));
@@ -59,7 +39,7 @@ export function withMetrics(teams: Team[], criteria: CriteriaField[], balanceCri
   return teams.map((team) => ({ ...team, metrics: computeMetrics(team.members, criteria, balanceCriteria) }));
 }
 
-export function computeQuality(teams: Team[], balanceCriteria: string[], allCriteria: CriteriaField[]): ScrambleQuality {
+export function computeQuality(teams: GroupWithMetrics[], balanceCriteria: string[], allCriteria: CriteriaField[]): ScrambleQuality {
   if (teams.length === 0 || balanceCriteria.length === 0) return { criteria: [], overall: 1 };
   const participants = teams.flatMap((team) => team.members);
   if (participants.length === 0) return { criteria: [], overall: 1 };
@@ -117,7 +97,7 @@ function scoreRatio(
   values: string[],
   globalCounts: Map<string, number>,
   participantCount: number,
-  teams: Team[],
+  teams: GroupWithMetrics[],
 ): CriterionQuality {
   let weightedActualExcess = 0;
   let weightedRange = 0;
@@ -142,7 +122,7 @@ function scoreRatio(
   return { key, label, mode: "ratio", score: Math.min(1, Math.max(0, rawScore)), limited };
 }
 
-function scoreDiversity(key: string, label: string, teams: Team[], distinctValueCount: number): CriterionQuality {
+function scoreDiversity(key: string, label: string, teams: GroupWithMetrics[], distinctValueCount: number): CriterionQuality {
   let observedSum = 0;
   let bestSum = 0;
   let worstSum = 0;
@@ -161,7 +141,13 @@ function scoreDiversity(key: string, label: string, teams: Team[], distinctValue
   return { key, label, mode: "diversity", score: Math.min(1, Math.max(0, rawScore)), limited };
 }
 
-export function scramble(participants: Participant[], criteria: CriteriaField[], config: ScramblerConfig, seed = createRandomSeed()): Team[] {
+export function scramble(
+  participants: Participant[],
+  criteria: CriteriaField[],
+  config: ScramblerConfig,
+  seed = createRandomSeed(),
+  constraints: PairConstraint[] = [],
+): Team[] {
   if (participants.length === 0) return [];
   const configuredValue = config.mode === "teamCount" ? config.teamCount : config.teamSize;
   const safeValue = Number.isFinite(configuredValue) ? Math.max(1, Math.floor(configuredValue)) : 1;
@@ -173,6 +159,18 @@ export function scramble(participants: Participant[], criteria: CriteriaField[],
     members: [],
     metrics: [],
   }));
+
+  if (constraints.length > 0) {
+    const sizes = distributedGroupSizes(participants.length, teamCount, seed);
+    const groups = partitionParticipants(participants, constraints, sizes, seed, {
+      criteria,
+      balanceCriteria: config.balanceCriteria,
+    });
+    groups.forEach((members, index) => {
+      teams[index].members = members;
+    });
+    return withMetrics(teams, criteria, config.balanceCriteria);
+  }
 
   const globalCounts: Record<string, Record<string, number>> = {};
   for (const key of config.balanceCriteria) {

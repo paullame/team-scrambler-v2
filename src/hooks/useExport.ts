@@ -1,52 +1,38 @@
 import { useState } from "react";
 import { toPng } from "html-to-image";
 import type { CriteriaField } from "../types.ts";
-import type { Team } from "../scenarios/team-balancing/types.ts";
-import { createTeamsCsv } from "../core/csvExport.ts";
+import type { AnyScenarioRun } from "../scenarios/index.ts";
+import { createScenarioCsv, scenarioExportBaseName } from "../core/csvExport.ts";
 
-/**
- * Provides CSV and PNG export actions for the current set of teams.
- *
- * @param teams     The teams to export.
- * @param criteria  All criteria fields (used to build CSV column headers).
- * @param gridRef   A ref attached to the team-cards grid DOM node (for PNG).
- */
-export function useExport(teams: Team[], criteria: CriteriaField[], gridRef: React.RefObject<HTMLDivElement | null>) {
+/** Provides scenario-aware CSV export and PNG export of the visible result container. */
+export function useExport(run: AnyScenarioRun | null, criteria: CriteriaField[], gridRef: React.RefObject<HTMLDivElement | null>) {
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string>();
 
-  // ── CSV ─────────────────────────────────────────────────────────────────
-
   function exportCsv() {
+    if (!run) return;
     setExportError(undefined);
-    const csv = createTeamsCsv(teams, criteria);
-
-    trigger(new Blob([csv], { type: "text/csv;charset=utf-8;" }), "teams.csv");
+    const csv = createScenarioCsv(run, criteria);
+    trigger(new Blob([csv], { type: "text/csv;charset=utf-8;" }), `${scenarioExportBaseName(run)}.csv`);
   }
-
-  // ── PNG ──────────────────────────────────────────────────────────────────
 
   async function exportPng() {
     const node = gridRef.current;
-    if (!node) {
-      setExportError("The team cards are not available to export. Open Results and try again.");
+    if (!run || !node) {
+      setExportError("The results are not available to export. Open Results and try again.");
       return;
     }
     setExportError(undefined);
     setIsExportingPng(true);
     try {
-      // Render at 2× for sharper output on retina screens.
       const dataUrl = await toPng(node, {
         cacheBust: true,
         pixelRatio: 2,
-        style: {
-          // Ensure the snapshot has a solid background regardless of theme.
-          borderRadius: "0",
-        },
+        style: { borderRadius: "0" },
       });
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = "teams.png";
+      a.download = `${scenarioExportBaseName(run)}.png`;
       document.body.append(a);
       a.click();
       a.remove();
@@ -60,10 +46,6 @@ export function useExport(teams: Team[], criteria: CriteriaField[], gridRef: Rea
   return { exportCsv, exportPng, isExportingPng, exportError };
 }
 
-// ---------------------------------------------------------------------------
-// Utility
-// ---------------------------------------------------------------------------
-
 function trigger(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -72,6 +54,5 @@ function trigger(blob: Blob, filename: string) {
   document.body.append(a);
   a.click();
   a.remove();
-  // Small delay before revoking so the browser has time to start the download.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

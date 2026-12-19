@@ -1,5 +1,6 @@
-import type { Participant } from "../../types.ts";
-import type { ScenarioRun } from "../types.ts";
+import type { GroupWithMetrics, ScrambleQuality, ScenarioRun } from "../types.ts";
+
+export type { CriterionDistribution, CriterionQuality, ScrambleQuality } from "../types.ts";
 
 export type DistributionMode = "teamCount" | "teamSize";
 
@@ -10,32 +11,8 @@ export interface ScramblerConfig {
   balanceCriteria: string[];
 }
 
-export interface CriterionDistribution {
-  key: string;
-  label: string;
-  counts: Record<string, number>;
-  ratios: Record<string, number>;
-}
-
-export interface CriterionQuality {
-  key: string;
-  label: string;
-  mode: "ratio" | "diversity";
-  score: number;
-  limited: boolean;
-}
-
-export interface ScrambleQuality {
-  criteria: CriterionQuality[];
-  overall: number;
-}
-
-export interface Team {
-  id: string;
-  name: string;
+export interface Team extends GroupWithMetrics {
   emoji: string;
-  members: Participant[];
-  metrics: CriterionDistribution[];
 }
 
 export interface TeamBalancingResult {

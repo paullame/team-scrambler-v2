@@ -2,47 +2,74 @@ import { useState } from "react";
 import exampleCsv from "../../data/example.csv?raw";
 import { parseCSV } from "../core/csvParser.ts";
 import { refreshCriteriaValues } from "../core/criteria.ts";
-import { scenarioRegistry } from "../scenarios/index.ts";
-import { computeQuality, createRandomSeed, TEAM_EMOJIS, withMetrics } from "../scenarios/team-balancing/index.ts";
-import type { CriteriaField, Participant } from "../types.ts";
-import type { ScramblerConfig, TeamBalancingRun } from "../scenarios/team-balancing/types.ts";
+import { validateGroupingConstraints } from "../core/partition.ts";
+import { createRandomSeed } from "../core/random.ts";
+import { createDefaultScenarioConfigs, emptyScenarioConstraints, generateScenario, scenarioRegistry, validateScenario } from "../scenarios/index.ts";
+import type { AnyScenarioRun, ScenarioConfig, ScenarioConfigs, ScenarioId } from "../scenarios/index.ts";
+import { computeQuality, TEAM_EMOJIS, withMetrics } from "../scenarios/team-balancing/index.ts";
+import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
+import type { CriteriaField, PairConstraint, Participant } from "../types.ts";
 
 const DEFAULT_PARSED = parseCSV(exampleCsv);
 const DEFAULT_FILE_NAME = "example.csv";
-const teamBalancingScenario = scenarioRegistry["team-balancing"];
 
-function defaultConfig(criteria: CriteriaField[]): ScramblerConfig {
-  return {
-    mode: "teamCount",
-    teamCount: 4,
-    teamSize: 5,
-    balanceCriteria: criteria.map((criterion) => criterion.key),
-  };
-}
-
-/** Owns input state and immutable snapshots of generated results. */
+/** Owns input state, per-scenario settings and rules, and immutable generated results. */
 export function useAppState() {
   const [fileName, setFileName] = useState(DEFAULT_FILE_NAME);
   const [parseError, setParseError] = useState<string>();
   const [people, setPeopleState] = useState<Participant[]>(DEFAULT_PARSED.people);
   const [criteria, setCriteria] = useState<CriteriaField[]>(DEFAULT_PARSED.criteria);
-  const [config, setConfigState] = useState<ScramblerConfig>(defaultConfig(DEFAULT_PARSED.criteria));
+  const [activeScenario, setActiveScenarioState] = useState<ScenarioId>("team-balancing");
+  const [configs, setConfigs] = useState<ScenarioConfigs>(() => createDefaultScenarioConfigs(DEFAULT_PARSED.criteria, DEFAULT_PARSED.people.length));
+  const [constraintsByScenario, setConstraintsByScenario] = useState<Record<ScenarioId, PairConstraint[]>>(emptyScenarioConstraints);
   const [participantRevision, setParticipantRevision] = useState(0);
-  const [run, setRun] = useState<TeamBalancingRun | null>(null);
+  const [run, setRun] = useState<AnyScenarioRun | null>(null);
 
-  const teams = run?.result.teams ?? [];
-  const quality = run?.result.quality ?? null;
+  const constraints = constraintsByScenario[activeScenario];
+  const teams = run?.kind === "team-balancing" ? run.result.teams : [];
+  const quality = run?.kind === "team-balancing" ? run.result.quality : null;
+
+  function invalidate() {
+    setRun(null);
+    setParseError(undefined);
+  }
+
+  function setActiveScenario(next: ScenarioId) {
+    setActiveScenarioState(next);
+    invalidate();
+  }
+
+  function setScenarioConfig(id: ScenarioId, next: ScenarioConfig) {
+    setConfigs((current) => ({ ...current, [id]: next }) as ScenarioConfigs);
+    invalidate();
+  }
+
+  /** Compatibility helper for the original team-only settings component. */
+  function setConfig(next: ScramblerConfig) {
+    setScenarioConfig("team-balancing", next);
+  }
+
+  function setConstraints(next: PairConstraint[]) {
+    setConstraintsByScenario((current) => ({ ...current, [activeScenario]: next }));
+    invalidate();
+  }
+
+  function pruneConstraints(nextPeople: Participant[]) {
+    const ids = new Set(nextPeople.map((participant) => participant.id));
+    setConstraintsByScenario(
+      (current) =>
+        Object.fromEntries(
+          Object.entries(current).map(([id, rules]) => [id, rules.filter((rule) => ids.has(rule.firstId) && ids.has(rule.secondId))]),
+        ) as Record<ScenarioId, PairConstraint[]>,
+    );
+  }
 
   function setPeople(nextPeople: Participant[]) {
     setPeopleState(nextPeople);
     setCriteria((current) => refreshCriteriaValues(nextPeople, current));
     setParticipantRevision((revision) => revision + 1);
-    setRun(null);
-  }
-
-  function setConfig(nextConfig: ScramblerConfig) {
-    setConfigState(nextConfig);
-    setRun(null);
+    pruneConstraints(nextPeople);
+    invalidate();
   }
 
   function handleLoad(text: string, name: string) {
@@ -50,7 +77,8 @@ export function useAppState() {
       const parsed = parseCSV(text);
       setPeopleState(parsed.people);
       setCriteria(parsed.criteria);
-      setConfigState(defaultConfig(parsed.criteria));
+      setConfigs(createDefaultScenarioConfigs(parsed.criteria, parsed.people.length));
+      setConstraintsByScenario(emptyScenarioConstraints());
       setParticipantRevision((revision) => revision + 1);
       setRun(null);
       setFileName(name);
@@ -61,19 +89,37 @@ export function useAppState() {
   }
 
   function handleScramble(seed = createRandomSeed()) {
-    const errors = teamBalancingScenario.validate(people, criteria, config);
+    const errors = validateScenario(activeScenario, people, criteria, configs, constraints);
     if (errors.length > 0) {
       setParseError(errors[0]);
       return;
     }
-    setParseError(undefined);
-    setRun(teamBalancingScenario.generate(people, criteria, config, seed, participantRevision));
+    try {
+      setRun(generateScenario(activeScenario, people, criteria, configs, constraints, seed, participantRevision));
+      setParseError(undefined);
+    } catch (error) {
+      setRun(null);
+      setParseError(error instanceof Error ? error.message : "The scenario could not be generated. Relax the settings or pair rules and try again.");
+    }
   }
 
-  function updateTeams(update: (teams: TeamBalancingRun["result"]["teams"]) => TeamBalancingRun["result"]["teams"]) {
+  function updateTeams(
+    update: (
+      teams: Extract<AnyScenarioRun, { kind: "team-balancing" }>["result"]["teams"],
+    ) => Extract<AnyScenarioRun, { kind: "team-balancing" }>["result"]["teams"],
+  ) {
     setRun((current) => {
-      if (!current) return current;
+      if (current?.kind !== "team-balancing") return current;
       const updatedTeams = withMetrics(update(current.result.teams), criteria, current.config.balanceCriteria);
+      const errors = validateGroupingConstraints(
+        current.constraints,
+        updatedTeams.map((team) => team.members),
+      );
+      if (errors.length > 0) {
+        setParseError(errors[0]);
+        return current;
+      }
+      setParseError(undefined);
       return {
         ...current,
         result: {
@@ -118,8 +164,14 @@ export function useAppState() {
     people,
     setPeople,
     criteria,
-    config,
+    activeScenario,
+    setActiveScenario,
+    configs,
+    setScenarioConfig,
+    config: configs["team-balancing"],
     setConfig,
+    constraints,
+    setConstraints,
     teams,
     quality,
     run,
@@ -128,5 +180,6 @@ export function useAppState() {
     handleRename,
     handleCycleEmoji,
     handleMoveMember,
+    scenarioLabel: scenarioRegistry[activeScenario].label,
   };
 }
