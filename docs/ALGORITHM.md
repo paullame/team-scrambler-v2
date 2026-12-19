@@ -1,8 +1,9 @@
-# Scrambling Algorithm
+# Balanced Teams Algorithm
 
-This document describes the two algorithms implemented in [`src/scenarios/team-balancing/solver.ts`](../src/scenarios/team-balancing/solver.ts): the
-**assignment algorithm** (`scramble`) that distributes people into teams, and the **quality scoring algorithm** (`computeQuality`) that measures how
-well-balanced the result is.
+This document describes the two Balanced Teams algorithms implemented in [`src/scenarios/team-balancing/solver.ts`](../src/scenarios/team-balancing/solver.ts):
+the **assignment algorithm** (`scramble`) that distributes people into teams, and the **quality scoring algorithm** (`computeQuality`) that measures how
+well-balanced the result is. It does not describe the other five scenarios; see [SOLVER_FAMILIES.md](SOLVER_FAMILIES.md) for their graph models, constrained
+search strategies, and feasibility limits.
 
 ---
 
@@ -41,6 +42,20 @@ of criteria independently.
 4.  Compute per-team diversity metrics.
 ```
 
+### Hard pair rules and the constrained path
+
+The greedy algorithm above is the unconstrained fast path. When pair rules are present, `scramble` instead derives exact team sizes with
+`distributedGroupSizes` and delegates to [`partitionParticipants`](../src/core/partition.ts). That solver:
+
+1. Combines transitive `together` rules into atomic components with union-find.
+2. Rejects an `apart` rule inside a component and turns apart rules between components into conflicts.
+3. Uses seeded backtracking, capacity checks, conflict checks, and forward checking to assign components.
+4. Uses the same soft balance ideas to order valid choices, never to override a hard rule.
+
+The constrained path has exponential worst-case complexity and stops after 100,000 search nodes by default. It throws a `ConstraintSolverError` on invalid
+rules, infeasible capacities, or an exhausted budget; it does not return a rule-violating team assignment. The quality score measures soft balance only and
+is not a feasibility score.
+
 ### Cost function
 
 The cost of assigning a person to team $i$ is:
@@ -65,6 +80,9 @@ that team over-represented. No penalty is applied when adding the person keeps o
 
 ### Complexity
 
+This table covers the unconstrained greedy fast path. The constrained partition path is bounded backtracking and has exponential worst-case complexity, as
+described above.
+
 | Step                | Cost                   |
 | ------------------- | ---------------------- |
 | Shuffle             | $O(n)$                 |
@@ -78,7 +96,8 @@ For typical inputs (hundreds of people, tens of teams, handful of criteria) this
 ### Guarantees
 
 - Every person appears in exactly one team (shuffle + exhaustive assignment).
-- Team sizes differ by at most 1 (enforced by the dominant primary cost term).
+- With pair rules, every hard rule and exact capacity is checked before a result is returned; invalid or exhausted searches fail explicitly.
+- Team sizes differ by at most 1 in the standard configuration (enforced by the dominant primary cost term or by exact constrained sizes).
 - If a person's value is already at or below the global ratio in all teams, all teams score 0 on the secondary term and the person goes to the smallest team —
   natural round-robin behaviour.
 
