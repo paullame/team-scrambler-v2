@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Trash2 } from "lucide-react";
 import type { CriteriaField, Participant } from "../types.ts";
 import { useTableSort } from "../hooks/useTableSort.ts";
 import { useTableEdit } from "../hooks/useTableEdit.ts";
@@ -32,17 +32,8 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
   } = useTableEdit(people, criteria, onChange);
 
   function sortIcon(key: string) {
-    if (sortKey !== key)
-      return (
-        <span className="opacity-40 ml-1" aria-hidden="true">
-          ↕
-        </span>
-      );
-    return (
-      <span className="ml-1" aria-hidden="true">
-        {sortDir === "asc" ? "↑" : "↓"}
-      </span>
-    );
+    if (sortKey !== key) return <ArrowUpDown className="ms-1 size-3.5 opacity-40" aria-hidden="true" />;
+    return sortDir === "asc" ? <ArrowUp className="ms-1 size-3.5" aria-hidden="true" /> : <ArrowDown className="ms-1 size-3.5" aria-hidden="true" />;
   }
 
   // ── Column definitions ────────────────────────────────────────────────────
@@ -85,7 +76,7 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="overflow-x-auto rounded-box border border-base-300">
+      <div className="people-table-scroll" role="region" aria-label="Participants table" tabIndex={0}>
         <table className="table table-zebra table-sm">
           <caption className="sr-only">Participants and balancing criteria</caption>
           <thead>

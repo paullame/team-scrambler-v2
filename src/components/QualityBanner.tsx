@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 import type { ScrambleQuality } from "../scenarios/team-balancing/types.ts";
 
 interface Props {
@@ -23,56 +24,56 @@ export function QualityBanner({ quality }: Props) {
   const hasLimitedDiversity = quality.criteria.some((c) => c.limited && c.mode === "diversity");
 
   return (
-    <div className="card bg-base-100 border border-base-300 max-w-3xl" aria-label="Balance quality report">
-      <div className="card-body py-4 gap-3">
-        {/* Header row */}
-        <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-sm">Balance quality</h3>
-          <span className={`ms-auto text-sm font-bold ${scoreColorClass(quality.overall)}`}>{Math.round(quality.overall * 100)}%</span>
+    <section className="quality-banner" aria-label="Balance quality report">
+      <div className="quality-banner__body">
+        <div className="quality-banner__header">
+          <h3>Balance quality</h3>
+          <span className={`quality-banner__score ${scoreColorClass(quality.overall)}`}>{Math.round(quality.overall * 100)}%</span>
         </div>
 
-        {/* Per-criterion rows */}
-        {quality.criteria.map((c) => (
-          <div key={c.key} className="flex items-center gap-2 text-sm">
-            <span className="min-w-20 opacity-70 truncate" title={c.label}>
-              {c.label}
-            </span>
-            <progress
-              className={`progress flex-1 h-2 ${progressColorClass(c.score)}`}
-              value={c.score}
-              max={1}
-              aria-label={`${c.label} balance: ${Math.round(c.score * 100)}%`}
-            />
-            <span className={`text-xs font-medium w-9 text-end tabular-nums ${scoreColorClass(c.score)}`}>{Math.round(c.score * 100)}%</span>
-            {c.limited && (
-              <span
-                className="tooltip cursor-help"
-                data-tip={
-                  c.mode === "diversity"
-                    ? "Teams are smaller than the number of distinct values — not all values can appear in every team"
-                    : "Fewer people than teams share this value — perfect balance is not achievable"
-                }
-                aria-label="Balance limited by data constraints"
-              >
-                ⚠️
+        <div className="quality-criteria">
+          {quality.criteria.map((criterion) => (
+            <div key={criterion.key} className="quality-criterion">
+              <span className="quality-criterion__label" title={criterion.label}>
+                {criterion.label}
               </span>
-            )}
-          </div>
-        ))}
+              <progress
+                className={`progress h-2 flex-1 ${progressColorClass(criterion.score)}`}
+                value={criterion.score}
+                max={1}
+                aria-label={`${criterion.label} balance: ${Math.round(criterion.score * 100)}%`}
+              />
+              <span className={`quality-criterion__score ${scoreColorClass(criterion.score)}`}>{Math.round(criterion.score * 100)}%</span>
+              {criterion.limited && (
+                <span
+                  className="quality-criterion__limited"
+                  role="img"
+                  title={
+                    criterion.mode === "diversity"
+                      ? "Teams are smaller than the number of distinct values — not all values can appear in every team"
+                      : "Fewer people than teams share this value — perfect balance is not achievable"
+                  }
+                  aria-label="Balance limited by data constraints"
+                >
+                  <TriangleAlert className="size-4" aria-hidden="true" />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
 
-        {/* Footer notes */}
         {hasLimitedRatio && (
-          <p className="text-xs opacity-50 leading-snug">
-            ⚠️ Some values have fewer representatives than teams — perfect ratio balance is not achievable. Consider fewer teams or removing that criterion.
+          <p className="quality-banner__note">
+            Some values have fewer representatives than teams — perfect ratio balance is not achievable. Consider fewer teams or removing that criterion.
           </p>
         )}
         {hasLimitedDiversity && (
-          <p className="text-xs opacity-50 leading-snug">
-            ⚠️ Some criteria have more distinct values than people per team — not all values can appear in every team. This is measured as diversity (distinct
+          <p className="quality-banner__note">
+            Some criteria have more distinct values than people per team — not all values can appear in every team. This is measured as diversity (distinct
             values per team) rather than ratio balance.
           </p>
         )}
       </div>
-    </div>
+    </section>
   );
 }
