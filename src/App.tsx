@@ -1,19 +1,25 @@
-import { useEffect, useRef, useState } from "react";
-import { Download, Image, Menu, Moon, Shuffle, Sun, Trophy, Users, X } from "lucide-react";
-import { useAppState } from "./hooks/useAppState.ts";
-import { useExport } from "./hooks/useExport.ts";
-import { useTheme } from "./hooks/useTheme.ts";
-import { scenarioList, scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
-import type { ScenarioId } from "./scenarios/index.ts";
+import { useEffect, useRef } from "react";
+import { ChefHat, CookingPot, Download, Image, Moon, Sun, TriangleAlert, Utensils } from "lucide-react";
 import { CsvDropZone } from "./components/CsvDropZone.tsx";
+import { ExampleDatasetPicker } from "./components/ExampleDatasetPicker.tsx";
 import { PairConstraintEditor } from "./components/PairConstraintEditor.tsx";
 import { PeopleTable } from "./components/PeopleTable.tsx";
+import { PrepDisclosure } from "./components/PrepDisclosure.tsx";
+import { ScenarioPicker } from "./components/ScenarioPicker.tsx";
 import { ScenarioResults } from "./components/ScenarioResults.tsx";
 import { ScenarioSettings } from "./components/ScenarioSettings.tsx";
+import { StirringPot } from "./components/StirringPot.tsx";
+import { useAppState } from "./hooks/useAppState.ts";
+import { useExport } from "./hooks/useExport.ts";
+import { useReducedMotion } from "./hooks/useReducedMotion.ts";
+import { useStirring } from "./hooks/useStirring.ts";
+import { useTheme } from "./hooks/useTheme.ts";
+import { scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
 
 function App() {
   const {
     fileName,
+    exampleId,
     parseError,
     people,
     setPeople,
@@ -27,6 +33,7 @@ function App() {
     run,
     scenarioLabel,
     handleLoad,
+    handleLoadExample,
     handleScramble,
     handleRename,
     handleCycleEmoji,
@@ -34,200 +41,152 @@ function App() {
   } = useAppState();
 
   const gridRef = useRef<HTMLDivElement>(null);
-  const drawerRef = useRef<HTMLInputElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
-  const participantsTabRef = useRef<HTMLButtonElement>(null);
-  const resultsTabRef = useRef<HTMLButtonElement>(null);
-  const focusSelectedTabRef = useRef(false);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const wasStirringRef = useRef(false);
   const { exportCsv, exportPng, isExportingPng, exportError } = useExport(run, criteria, gridRef);
   const { isDark, toggleTheme } = useTheme();
-
-  const [activeTab, setActiveTab] = useState<"participants" | "results">("participants");
+  const reducedMotion = useReducedMotion();
+  const { isStirring, stir, error: stirError } = useStirring({ onScramble: handleScramble, reducedMotion });
+  const errorMessage = stirError ?? parseError;
 
   useEffect(() => {
-    if (!focusSelectedTabRef.current) return;
-    (activeTab === "participants" ? participantsTabRef : resultsTabRef).current?.focus();
-    focusSelectedTabRef.current = false;
-  }, [activeTab]);
-
-  function selectTab(tab: "participants" | "results", moveFocus = false) {
-    if (moveFocus && tab === activeTab) {
-      (tab === "participants" ? participantsTabRef : resultsTabRef).current?.focus();
-      return;
+    if (wasStirringRef.current && !isStirring) {
+      if (errorMessage) errorRef.current?.focus();
+      else if (run) resultsHeadingRef.current?.focus();
     }
-    focusSelectedTabRef.current = moveFocus;
-    setActiveTab(tab);
-  }
-
-  function handleTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const nextTab = event.key === "ArrowLeft" || event.key === "Home" ? "participants" : "results";
-    selectTab(nextTab, true);
-  }
-
-  function handleScrambleAndSwitch() {
-    handleScramble();
-    setActiveTab("results");
-    if (drawerRef.current) drawerRef.current.checked = false;
-    requestAnimationFrame(() => resultsHeadingRef.current?.focus());
-  }
+    wasStirringRef.current = isStirring;
+  }, [errorMessage, isStirring, run]);
 
   return (
-    <div className="drawer lg:drawer-open h-dvh" dir="auto">
+    <div className="app-shell" dir="auto">
       <a className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:btn btn-primary" href="#main-content">
-        Skip to Main Content
+        Skip to main content
       </a>
-      <input ref={drawerRef} id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
-      <div className="drawer-content flex flex-col overflow-hidden h-dvh bg-base-200">
-        <header className="shrink-0 flex items-center gap-3 px-4 py-2 bg-base-100 border-b border-base-300">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm -ml-1 lg:hidden"
-            aria-label="Open settings"
-            onClick={() => {
-              if (drawerRef.current) drawerRef.current.checked = true;
-            }}
-          >
-            <Menu className="size-5" aria-hidden="true" />
-          </button>
-          <h1 className="text-lg font-bold">Team Scrambler</h1>
-          <div className="ms-auto flex items-center gap-1">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}>
-              {isDark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
-            </button>
-            <div className="hidden sm:flex items-center gap-2 text-sm opacity-50 ps-1">
-              <span>{people.length} people</span>
-              {criteria.length > 0 && (
-                <>
-                  <span>—</span>
-                  <span>{criteria.map((criterion) => criterion.label).join(", ")}</span>
-                </>
-              )}
+      <header className="app-header">
+        <div className="app-header__inner">
+          <div className="brand">
+            <img className="brand__egg" src="/android-icon-192x192.png" alt="" width="52" height="52" />
+            <div>
+              <h1>Team Scrambler</h1>
+              <p>Good people, well mixed.</p>
             </div>
           </div>
-        </header>
-
-        <div className="shrink-0 flex border-b border-base-300 bg-base-100 px-4" role="tablist" aria-label="Workspace views">
-          <button
-            ref={participantsTabRef}
-            type="button"
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === "participants" ? "border-primary text-primary" : "border-transparent opacity-60 hover:opacity-100"}`}
-            onClick={() => selectTab("participants")}
-            onKeyDown={handleTabKeyDown}
-            role="tab"
-            id="participants-tab"
-            aria-selected={activeTab === "participants"}
-            aria-controls="participants-panel"
-            tabIndex={activeTab === "participants" ? 0 : -1}
-          >
-            <Users className="size-4" aria-hidden="true" /> Participants
-            {people.length > 0 && <span className="badge badge-sm badge-ghost">{people.length}</span>}
-          </button>
-          <button
-            ref={resultsTabRef}
-            type="button"
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${activeTab === "results" ? "border-primary text-primary" : "border-transparent opacity-60 hover:opacity-100"}`}
-            onClick={() => selectTab("results")}
-            onKeyDown={handleTabKeyDown}
-            role="tab"
-            id="results-tab"
-            aria-selected={activeTab === "results"}
-            aria-controls="results-panel"
-            tabIndex={activeTab === "results" ? 0 : -1}
-          >
-            <Trophy className="size-4" aria-hidden="true" /> Results
-            {run && <span className="badge badge-sm badge-ghost">{scenarioRunSummary(run)}</span>}
-          </button>
+          <div className="app-header__actions">
+            <span className="dataset-summary">
+              {people.length} people · {criteria.length} criteria
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm theme-toggle"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            >
+              {isDark ? <Sun className="size-5" aria-hidden="true" /> : <Moon className="size-5" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
+      </header>
 
-        <main id="main-content" className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-          {activeTab === "participants" && (
-            <div id="participants-panel" role="tabpanel" aria-labelledby="participants-tab" className="max-w-3xl flex flex-col gap-4">
-              <PeopleTable people={people} criteria={criteria} onChange={setPeople} />
-              <PairConstraintEditor people={people} constraints={constraints} semantics={scenarioSemantics[activeScenario]} onChange={setConstraints} />
-              <p className="text-xs opacity-50">Pair rules apply to {scenarioLabel}. Each scenario keeps its own rules.</p>
+      <main id="main-content" className="kitchen-main" tabIndex={-1}>
+        <ScenarioPicker value={activeScenario} onChange={setActiveScenario} disabled={isStirring} />
+
+        <div className="workspace">
+          <section className="prep-station" aria-labelledby="prep-heading" aria-busy={isStirring} inert={isStirring}>
+            <div className="workspace-heading">
+              <span className="workspace-heading__icon" aria-hidden="true">
+                <Utensils className="size-5" />
+              </span>
+              <div>
+                <h2 id="prep-heading">Prep station</h2>
+                <p>{fileName}</p>
+              </div>
             </div>
-          )}
 
-          {activeTab === "results" && (
-            <section id="results-panel" role="tabpanel" aria-labelledby="results-tab" className="contents">
-              <h2 ref={resultsHeadingRef} tabIndex={-1} className="sr-only">
-                Scramble Results
-              </h2>
-              {!run ? (
-                <div className="flex flex-col items-center justify-center flex-1 gap-3 opacity-40">
-                  <Trophy className="size-12" aria-hidden="true" />
-                  <p className="text-sm">No results yet — hit Scramble! to generate.</p>
+            <ExampleDatasetPicker value={exampleId} fileName={fileName} onChange={handleLoadExample} disabled={isStirring} />
+            <CsvDropZone compact onLoad={handleLoad} fileName={fileName} />
+            <ScenarioSettings scenarioId={activeScenario} configs={configs} criteria={criteria} peopleCount={people.length} onChange={setScenarioConfig} />
+
+            <PrepDisclosure title="People" count={people.length}>
+              <PeopleTable people={people} criteria={criteria} onChange={setPeople} />
+            </PrepDisclosure>
+            <PrepDisclosure key={exampleId} title="Relationship rules" count={constraints.length} defaultOpen={exampleId === "got" && constraints.length > 0}>
+              <PairConstraintEditor people={people} constraints={constraints} semantics={scenarioSemantics[activeScenario]} onChange={setConstraints} />
+              <p className="field-description pair-rules__scope">These hard rules apply only to {scenarioLabel}. Each recipe keeps its own rules.</p>
+            </PrepDisclosure>
+
+            {errorMessage && !isStirring && (
+              <div ref={errorRef} className="kitchen-error" role="alert" tabIndex={-1}>
+                <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
+                <div>
+                  <strong>This recipe needs another look.</strong>
+                  <p>{errorMessage}</p>
                 </div>
-              ) : (
-                <div ref={gridRef} className="flex flex-col gap-4">
+              </div>
+            )}
+
+            <div className="scramble-dock">
+              <button type="button" className="scramble-button" onClick={stir} disabled={people.length === 0 || isStirring} aria-describedby="scramble-help">
+                <CookingPot className="size-5" aria-hidden="true" />
+                {isStirring ? "Stirring…" : "Stir & scramble"}
+              </button>
+              <p id="scramble-help">
+                {people.length} people · {constraints.length} hard {constraints.length === 1 ? "rule" : "rules"} for {scenarioLabel}
+              </p>
+            </div>
+          </section>
+
+          <section className="serving-counter" aria-labelledby="results-heading" aria-busy={isStirring}>
+            <div className="workspace-heading serving-counter__heading">
+              <span className="workspace-heading__icon" aria-hidden="true">
+                <ChefHat className="size-5" />
+              </span>
+              <div>
+                <h2 id="results-heading" ref={resultsHeadingRef} tabIndex={-1}>
+                  {scenarioLabel}
+                </h2>
+                <p>{run ? scenarioRunSummary(run) : "Your result will be served here."}</p>
+              </div>
+              <div className="export-actions" role="group" aria-label="Export result">
+                <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportCsv} disabled={!run || isStirring}>
+                  <Download className="size-4" aria-hidden="true" /> Export CSV
+                </button>
+                <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportPng} disabled={!run || isStirring || isExportingPng}>
+                  <Image className="size-4" aria-hidden="true" />
+                  {isExportingPng ? "Rendering…" : "Export PNG"}
+                </button>
+              </div>
+            </div>
+
+            {exportError && (
+              <p className="kitchen-error" role="alert">
+                {exportError}
+              </p>
+            )}
+
+            <div className="serving-counter__content">
+              {isStirring ? (
+                <StirringPot reducedMotion={reducedMotion} />
+              ) : run ? (
+                <div ref={gridRef} className="result-export-root">
                   <ScenarioResults run={run} onRename={handleRename} onMoveMember={handleMoveMember} onCycleEmoji={handleCycleEmoji} />
                 </div>
+              ) : (
+                <div className="empty-serving">
+                  <CookingPot className="size-12" strokeWidth={1.4} aria-hidden="true" />
+                  <h3>Nothing plated yet</h3>
+                  <p>No results yet. Select Stir & scramble when your prep is ready.</p>
+                </div>
               )}
-              <p className="sr-only" aria-live="polite">
-                {run ? `${scenarioRunSummary(run)} generated.` : ""}
-              </p>
-            </section>
-          )}
-        </main>
-      </div>
-
-      <div className="drawer-side z-20">
-        <label htmlFor="sidebar-drawer" aria-label="Close settings" className="drawer-overlay" />
-        <aside
-          className="w-72 shrink-0 flex flex-col gap-4 p-4 overflow-y-auto overscroll-contain bg-base-100 border-e border-base-300 h-full"
-          aria-label="Scrambler settings"
-        >
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm self-end lg:hidden"
-            aria-label="Close settings"
-            onClick={() => {
-              if (drawerRef.current) drawerRef.current.checked = false;
-            }}
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
-          <CsvDropZone compact onLoad={handleLoad} error={parseError} fileName={fileName} />
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            Scenario
-            <select
-              className="select select-sm select-bordered w-full"
-              aria-label="Scenario"
-              value={activeScenario}
-              onChange={(event) => setActiveScenario(event.target.value as ScenarioId)}
-            >
-              {scenarioList.map((scenario) => (
-                <option key={scenario.id} value={scenario.id}>
-                  {scenario.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <ScenarioSettings scenarioId={activeScenario} configs={configs} criteria={criteria} peopleCount={people.length} onChange={setScenarioConfig} />
-          <p className="text-xs opacity-60">
-            {constraints.length} pair {constraints.length === 1 ? "rule" : "rules"} for {scenarioLabel}. Edit rules in the Participants tab.
-          </p>
-          <button type="button" className="btn btn-primary gap-2 mt-auto" onClick={handleScrambleAndSwitch} disabled={people.length === 0}>
-            <Shuffle className="size-4" aria-hidden="true" /> Scramble!
-          </button>
-          <div className="flex flex-col gap-2">
-            <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportCsv} disabled={!run}>
-              <Download className="size-4" aria-hidden="true" /> Export CSV
-            </button>
-            <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportPng} disabled={!run || isExportingPng}>
-              <Image className="size-4" aria-hidden="true" />
-              {isExportingPng ? "Rendering…" : "Export PNG"}
-            </button>
-          </div>
-          {exportError && (
-            <p className="text-xs text-error" role="alert" aria-live="polite">
-              {exportError}
+            </div>
+            <p className="sr-only" aria-live="polite">
+              {!isStirring && run ? `${scenarioRunSummary(run)} generated for ${scenarioLabel}.` : ""}
             </p>
-          )}
-        </aside>
-      </div>
+          </section>
+        </div>
+      </main>
+
+      <footer className="app-footer">Free, private, and mixed entirely in your browser.</footer>
     </div>
   );
 }
