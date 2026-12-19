@@ -25,7 +25,7 @@ export function ScenarioSettings({ scenarioId, configs, criteria, peopleCount, o
       return (
         <section className="card bg-base-100 border border-base-300">
           <div className="card-body gap-3 py-5">
-            <h2 className="card-title text-base">Secret Santa settings</h2>
+            <h3 className="card-title text-base">Secret Santa settings</h3>
             <label className="flex items-start gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -63,7 +63,7 @@ export function ScenarioSettings({ scenarioId, configs, criteria, peopleCount, o
       return (
         <section className="card bg-base-100 border border-base-300">
           <div className="card-body gap-5 py-5">
-            <h2 className="card-title text-base">Seating settings</h2>
+            <h3 className="card-title text-base">Seating settings</h3>
             <fieldset>
               <legend className="text-sm font-medium opacity-70 mb-3">Distribute By</legend>
               <div className="flex flex-wrap gap-4">
@@ -144,7 +144,7 @@ export function ScenarioSettings({ scenarioId, configs, criteria, peopleCount, o
       return (
         <section className="card bg-base-100 border border-base-300">
           <div className="card-body gap-3 py-5">
-            <h2 className="card-title text-base">Speed Networking settings</h2>
+            <h3 className="card-title text-base">Speed Networking settings</h3>
             <div className="flex items-center gap-3">
               <label className="text-sm" htmlFor="speed-rounds">
                 Rounds
@@ -172,7 +172,7 @@ function InfoSettings({ title, text }: { title: string; text: string }) {
   return (
     <section className="card bg-base-100 border border-base-300">
       <div className="card-body gap-2 py-5">
-        <h2 className="card-title text-base">{title}</h2>
+        <h3 className="card-title text-base">{title}</h3>
         <p className="text-sm opacity-70">{text}</p>
       </div>
     </section>

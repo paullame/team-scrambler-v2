@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const scenarios = [
-  { id: "secret-santa", label: "Secret Santa", result: "Gift assignments", file: "secret-santa.csv" },
+  { id: "secret-santa", label: "Secret Santa", result: "Gift circles", file: "secret-santa.csv" },
   { id: "coffee-roulette", label: "Coffee Roulette", result: "Pair 1", file: "coffee-roulette.csv" },
   { id: "introduction-chain", label: "Introduction Chain", result: "Introduction order", file: "introduction-chain.csv" },
   { id: "seating-plan", label: "Seating Plan", result: "Table 1", file: "seating-plan.csv" },
@@ -42,7 +42,7 @@ test("pair rules are mode-aware and invalidate results", async ({ page }) => {
   await page.getByRole("button", { name: "Add rule" }).click();
   await expect(page.getByRole("list", { name: "Current pair rules" }).getByText(/must not gift/i)).toBeVisible();
   await page.getByRole("button", { name: "Scramble!" }).click();
-  await expect(page.getByText("Gift assignments", { exact: true })).toBeVisible();
+  await expect(page.getByText("Gift circles", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: /Participants/i }).click();
   await page.getByRole("button", { name: /Remove rule:/ }).click();
   await page.getByRole("tab", { name: /^Results/ }).click();

@@ -39,13 +39,20 @@ export function PairConstraintEditor({ people, constraints, semantics, onChange 
   }
 
   return (
-    <section className="card bg-base-100 border border-base-300" aria-labelledby="pair-rules-heading">
-      <div className="card-body gap-4 py-5">
-        <div>
-          <h2 id="pair-rules-heading" className="card-title text-base">
-            Pair rules
-          </h2>
-          <p className="text-xs opacity-60 mt-1">{descriptions[semantics]}</p>
+    <section className="pair-rule-editor" aria-labelledby="pair-rules-heading">
+      <div className="pair-rule-editor__body">
+        <div className="pair-rules__header">
+          <div>
+            <h3 id="pair-rules-heading" className="prep-heading">
+              Hard relationship rules
+            </h3>
+            <p className="field-description">{descriptions[semantics]}</p>
+          </div>
+          {constraints.length > 0 && (
+            <button type="button" className="btn btn-ghost btn-sm gap-2" onClick={() => onChange([])} aria-label="Clear all pair rules">
+              <Trash2 className="size-4" aria-hidden="true" /> Clear rules
+            </button>
+          )}
         </div>
 
         {people.length >= 2 ? (

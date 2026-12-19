@@ -38,7 +38,7 @@ export function ScramblerSettings({ config, criteria, peopleCount, onChange }: P
   return (
     <div className="card bg-base-100 border border-base-300">
       <div className="card-body gap-5 py-5">
-        <h2 className="card-title text-base">Scrambler settings</h2>
+        <h3 className="card-title text-base">Scrambler settings</h3>
 
         {/* Distribution mode */}
         <div className="flex flex-col gap-3">

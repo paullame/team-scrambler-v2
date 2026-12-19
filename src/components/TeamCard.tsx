@@ -80,26 +80,17 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div
-      className={[
-        "card bg-base-100 border transition-shadow animate-card-enter",
-        isDragOver ? "border-primary ring-2 ring-primary ring-offset-1 shadow-lg" : "border-base-300",
-      ].join(" ")}
-      style={{ animationDelay: `${index * 55}ms` }}
+    <section
+      className={["team-card mixing-bowl", isDragOver ? "mixing-bowl--drag-over" : ""].join(" ")}
+      aria-label={`Mixing bowl ${index + 1}: ${team.name}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="card-body py-4 gap-3">
+      <div className="team-card__body">
         {/* Card title: emoji + editable name */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="text-xl leading-none cursor-pointer select-none hover:scale-110 active:scale-95 transition-transform"
-            title="Click to change emoji"
-            onClick={() => onCycleEmoji(team.id)}
-            aria-label="Change team emoji"
-          >
+          <button type="button" className="team-card__emoji" title="Click to change emoji" onClick={() => onCycleEmoji(team.id)} aria-label="Change team emoji">
             {team.emoji}
           </button>
 
@@ -117,7 +108,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
               autoComplete="off"
             />
           ) : (
-            <h2 className="card-title text-base min-w-0">
+            <h3 className="card-title text-base min-w-0">
               <button
                 type="button"
                 className="truncate text-start hover:underline hover:decoration-dotted focus-visible:outline-2 focus-visible:outline-offset-2 rounded-sm"
@@ -126,7 +117,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
               >
                 {team.name}
               </button>
-            </h2>
+            </h3>
           )}
 
           <span className="text-xs opacity-40 ms-auto shrink-0">
@@ -192,6 +183,6 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
