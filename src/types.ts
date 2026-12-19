@@ -11,6 +11,19 @@ export interface Participant {
   criteria: Record<string, string>;
 }
 
+export type PairConstraintKind = "together" | "apart";
+export type PairConstraintDirection = "symmetric" | "directed";
+export type PairConstraintSemantics = "group" | "meeting" | "gift" | "introduction";
+
+/** A hard rule between two participants, interpreted according to the active scenario. */
+export interface PairConstraint {
+  id: string;
+  kind: PairConstraintKind;
+  firstId: string;
+  secondId: string;
+  direction: PairConstraintDirection;
+}
+
 /**
  * Metadata about a single criterion column derived from a CSV.
  */

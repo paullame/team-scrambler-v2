@@ -2,7 +2,7 @@ import type { CriteriaField, Participant } from "../types.ts";
 
 /** Canonical form used whenever categorical values are compared or grouped. */
 export function normalizeCriterionValue(value: string | undefined): string {
-  return (value ?? "").trim().toLocaleLowerCase();
+  return (value ?? "").trim().toLowerCase();
 }
 
 /** Refreshes datalist/display metadata after inline participant edits. */
