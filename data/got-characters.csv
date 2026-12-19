@@ -1,0 +1,22 @@
+firstName,lastName,displayName,house,allegiance,role,region
+Jon,Snow,Jon Snow,Stark,Night's Watch,Leader,Beyond the Wall
+Sansa,Stark,Sansa Stark,Stark,North,Leader,North
+Arya,Stark,Arya Stark,Stark,Independent,Warrior,North
+Bran,Stark,Bran Stark,Stark,North,Scholar,North
+Catelyn,Stark,Catelyn Stark,Stark,North,Leader,Riverlands
+Ned,Stark,Ned Stark,Stark,North,Leader,North
+Daenerys,Targaryen,Daenerys Targaryen,Targaryen,Essos,Leader,Essos
+Tyrion,Lannister,Tyrion Lannister,Lannister,Crown,Advisor,Westerlands
+Cersei,Lannister,Cersei Lannister,Lannister,Crown,Leader,Crownlands
+Jaime,Lannister,Jaime Lannister,Lannister,Crown,Warrior,Crownlands
+Robert,Baratheon,Robert Baratheon,Baratheon,Crown,Leader,Stormlands
+Stannis,Baratheon,Stannis Baratheon,Baratheon,Stormlands,Leader,Stormlands
+Theon,Greyjoy,Theon Greyjoy,Greyjoy,Iron Islands,Warrior,Iron Islands
+Yara,Greyjoy,Yara Greyjoy,Greyjoy,Iron Islands,Leader,Iron Islands
+Samwell,Tarly,Samwell Tarly,Tarly,Night's Watch,Scholar,Beyond the Wall
+Jorah,Mormont,Jorah Mormont,Mormont,Essos,Warrior,Essos
+Bronn,,Bronn,Freelance,Independent,Warrior,Westerlands
+Podrick,Payne,Podrick Payne,Payne,Independent,Support,Westerlands
+Varys,,Varys,Unknown,Independent,Advisor,Essos
+Petyr,Baelish,Petyr Baelish,Baelish,Vale,Advisor,Vale
+Melisandre,,Melisandre,Asshai,Essos,Advisor,Essos

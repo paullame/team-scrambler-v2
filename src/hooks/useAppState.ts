@@ -1,6 +1,9 @@
 import { useState } from "react";
 import exampleCsv from "../../data/example.csv?raw";
+import gotCsv from "../../data/got-characters.csv?raw";
 import { parseCSV } from "../core/csvParser.ts";
+import { createGotScenarioConstraints } from "../data/gotPresets.ts";
+import type { ExampleDatasetId } from "../data/exampleDatasets.ts";
 import { refreshCriteriaValues } from "../core/criteria.ts";
 import { validateGroupingConstraints } from "../core/partition.ts";
 import { createRandomSeed } from "../core/random.ts";
@@ -11,11 +14,13 @@ import type { ScramblerConfig } from "../scenarios/team-balancing/types.ts";
 import type { CriteriaField, PairConstraint, Participant } from "../types.ts";
 
 const DEFAULT_PARSED = parseCSV(exampleCsv);
+const GOT_PARSED = parseCSV(gotCsv);
 const DEFAULT_FILE_NAME = "example.csv";
 
 /** Owns input state, per-scenario settings and rules, and immutable generated results. */
 export function useAppState() {
   const [fileName, setFileName] = useState(DEFAULT_FILE_NAME);
+  const [exampleId, setExampleId] = useState<ExampleDatasetId | "custom">("office");
   const [parseError, setParseError] = useState<string>();
   const [people, setPeopleState] = useState<Participant[]>(DEFAULT_PARSED.people);
   const [criteria, setCriteria] = useState<CriteriaField[]>(DEFAULT_PARSED.criteria);
@@ -72,6 +77,19 @@ export function useAppState() {
     invalidate();
   }
 
+  function handleLoadExample(id: ExampleDatasetId) {
+    const parsed = id === "got" ? GOT_PARSED : DEFAULT_PARSED;
+    setPeopleState(parsed.people);
+    setCriteria(parsed.criteria);
+    setConfigs(createDefaultScenarioConfigs(parsed.criteria, parsed.people.length));
+    setConstraintsByScenario(id === "got" ? createGotScenarioConstraints(parsed.people) : emptyScenarioConstraints());
+    setParticipantRevision((revision) => revision + 1);
+    setRun(null);
+    setFileName(id === "got" ? "got-characters.csv" : DEFAULT_FILE_NAME);
+    setExampleId(id);
+    setParseError(undefined);
+  }
+
   function handleLoad(text: string, name: string) {
     try {
       const parsed = parseCSV(text);
@@ -82,6 +100,7 @@ export function useAppState() {
       setParticipantRevision((revision) => revision + 1);
       setRun(null);
       setFileName(name);
+      setExampleId("custom");
       setParseError(undefined);
     } catch (error) {
       setParseError(error instanceof Error ? error.message : "Failed to parse CSV. Check the file and try again.");
@@ -91,15 +110,18 @@ export function useAppState() {
   function handleScramble(seed = createRandomSeed()) {
     const errors = validateScenario(activeScenario, people, criteria, configs, constraints);
     if (errors.length > 0) {
+      setRun(null);
       setParseError(errors[0]);
-      return;
+      return false;
     }
     try {
       setRun(generateScenario(activeScenario, people, criteria, configs, constraints, seed, participantRevision));
       setParseError(undefined);
+      return true;
     } catch (error) {
       setRun(null);
       setParseError(error instanceof Error ? error.message : "The scenario could not be generated. Relax the settings or pair rules and try again.");
+      return false;
     }
   }
 
@@ -160,6 +182,7 @@ export function useAppState() {
 
   return {
     fileName,
+    exampleId,
     parseError,
     people,
     setPeople,
@@ -176,6 +199,7 @@ export function useAppState() {
     quality,
     run,
     handleLoad,
+    handleLoadExample,
     handleScramble,
     handleRename,
     handleCycleEmoji,
