@@ -10,11 +10,13 @@ interface Props {
   fileName?: string;
   /** Render as a compact button row instead of the full drop-zone card. */
   compact?: boolean;
+  /** Render as a single small button that opens the file picker. */
+  minimal?: boolean;
 }
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-export function CsvDropZone({ onLoad, error, fileName, compact }: Props) {
+export function CsvDropZone({ onLoad, error, fileName, compact, minimal }: Props) {
   const [dragging, setDragging] = useState(false);
   const [readError, setReadError] = useState<string>();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +59,31 @@ export function CsvDropZone({ onLoad, error, fileName, compact }: Props) {
   const zoneBase =
     "w-full flex flex-col items-center gap-2 p-8 border-2 border-dashed rounded-box cursor-pointer transition-colors select-none bg-base-100 border-base-300 focus-visible:outline-2 focus-visible:outline-offset-2";
   const zoneOver = "border-primary bg-primary/5";
+
+  if (minimal) {
+    return (
+      <div className="csv-minimal">
+        <input
+          ref={inputRef}
+          type="file"
+          name="csv-file"
+          aria-label="Choose a CSV file"
+          accept=".csv,text/csv"
+          className="hidden"
+          onChange={handleInputChange}
+          tabIndex={-1}
+        />
+        <button type="button" className="btn btn-sm btn-outline" onClick={() => inputRef.current?.click()} aria-label="Import a CSV file">
+          <UploadCloud className="size-4" aria-hidden="true" /> Import CSV
+        </button>
+        {displayError && (
+          <p id="csv-upload-error" className="text-xs text-error" role="alert" aria-live="polite">
+            {displayError}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (compact) {
     const miniBase =

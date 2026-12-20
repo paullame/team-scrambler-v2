@@ -13,11 +13,12 @@ test("upload, edit, stir, move, and export workflow", async ({ page }) => {
   await expect(teamsRecipe).toBeFocused();
   await expect(teamsRecipe).toBeChecked();
 
+  await page.getByText("Import CSV", { exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles("data/example.csv");
   await page.getByRole("button", { name: "Stir & scramble" }).click();
   await expect(page.getByText("Stirring the pot…")).toBeVisible();
   await expect(page.locator(".prep-station")).toHaveAttribute("inert", "");
-  await expect(page.getByRole("heading", { name: "Balanced Teams" })).toBeFocused({ timeout: 4000 });
+  await expect(page.getByRole("heading", { name: "Balanced Teams", exact: true })).toBeFocused({ timeout: 4000 });
   await expect(page.locator(".prep-station")).not.toHaveAttribute("inert", "");
   await expect(page.getByText("4 teams", { exact: true })).toBeVisible();
 
@@ -29,9 +30,10 @@ test("upload, edit, stir, move, and export workflow", async ({ page }) => {
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("teams.csv");
 
-  await page.getByRole("button", { name: /^People/ }).click();
   await page.getByRole("button", { name: "Edit row" }).first().click();
   await page.getByRole("textbox", { name: /Name for/i }).fill("Updated Participant");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Nothing plated yet")).toBeVisible();
+  await expect(page.getByText(/Inputs changed — stir again/)).toBeVisible();
+  await expect(page.getByText("4 teams", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export CSV" })).toBeDisabled();
 });

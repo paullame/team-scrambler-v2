@@ -1,4 +1,4 @@
-import { Armchair, Check, Coffee, Gift, Link2, Network, Users } from "lucide-react";
+import { Armchair, Coffee, Gift, Link2, Network, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { scenarioList } from "../scenarios/index.ts";
 import type { ScenarioId } from "../scenarios/index.ts";
@@ -19,40 +19,31 @@ const recipeDetails: Record<ScenarioId, { description: string; icon: LucideIcon 
 };
 
 export function ScenarioPicker({ value, onChange, disabled = false }: Props) {
+  const selected = scenarioList.find((scenario) => scenario.id === value);
   return (
-    <fieldset className="scenario-picker" disabled={disabled} aria-describedby="recipe-picker-description">
-      <legend className="section-heading">Choose a recipe</legend>
-      <p className="section-description" id="recipe-picker-description">
-        Each recipe keeps its own settings and relationship rules.
-      </p>
-      <div className="recipe-grid">
+    <fieldset className="scenario-picker" disabled={disabled}>
+      <legend className="sr-only">Choose a recipe</legend>
+      <div className="recipe-chips">
         {scenarioList.map((scenario) => {
-          const { description, icon: Icon } = recipeDetails[scenario.id];
-          const selected = value === scenario.id;
+          const { icon: Icon } = recipeDetails[scenario.id];
+          const isSelected = value === scenario.id;
           return (
-            <label key={scenario.id} className="recipe-card" data-selected={selected}>
+            <label key={scenario.id} className="recipe-chip" data-selected={isSelected}>
               <input
-                className="recipe-card__input"
+                className="recipe-chip__input"
                 type="radio"
                 name="scenario-recipe"
                 value={scenario.id}
-                checked={selected}
+                checked={isSelected}
                 onChange={() => onChange(scenario.id)}
               />
-              <span className="recipe-card__icon" aria-hidden="true">
-                <Icon className="size-5" strokeWidth={1.8} />
-              </span>
-              <span className="recipe-card__copy">
-                <span className="recipe-card__title">{scenario.label}</span>
-                <span className="recipe-card__description">{description}</span>
-              </span>
-              <span className="recipe-card__check" aria-hidden="true">
-                {selected && <Check className="size-4" strokeWidth={2.5} />}
-              </span>
+              <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
+              <span className="recipe-chip__label">{scenario.label}</span>
             </label>
           );
         })}
       </div>
+      {selected && <p className="recipe-chip__description">{recipeDetails[selected.id].description}</p>}
     </fieldset>
   );
 }

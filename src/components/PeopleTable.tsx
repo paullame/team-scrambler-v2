@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Trash2 } from "lucide-react";
 import type { CriteriaField, Participant } from "../types.ts";
 import { useTableSort } from "../hooks/useTableSort.ts";
 import { useTableEdit } from "../hooks/useTableEdit.ts";
@@ -15,21 +15,7 @@ function cellValue(person: Participant, key: string) {
 
 export function PeopleTable({ people, criteria, onChange }: Props) {
   const { sorted, sortKey, sortDir, handleSort } = useTableSort(people, criteria);
-  const {
-    editId,
-    editDraft,
-    addingRow,
-    newDraft,
-    startEdit,
-    cancelEdit,
-    commitEdit,
-    setDraftField,
-    deletePerson,
-    startAdd,
-    cancelAdd,
-    commitAdd,
-    setNewField,
-  } = useTableEdit(people, criteria, onChange);
+  const { editId, editDraft, startEdit, cancelEdit, commitEdit, setDraftField, deletePerson } = useTableEdit(people, onChange);
 
   function sortIcon(key: string) {
     if (sortKey !== key) return <ArrowUpDown className="ms-1 size-3.5 opacity-40" aria-hidden="true" />;
@@ -159,50 +145,16 @@ export function PeopleTable({ people, criteria, onChange }: Props) {
               );
             })}
 
-            {/* Add new row */}
-            {addingRow && (
-              <tr className="bg-base-200">
-                {columns.map(({ key, label }, i) => (
-                  <td key={key}>
-                    {renderInput(
-                      key,
-                      `${label} for new participant`,
-                      key === "displayName" ? newDraft.displayName : (newDraft.criteria[key] ?? ""),
-                      (v) => setNewField(key, v),
-                      i === 0,
-                    )}
-                  </td>
-                ))}
-                <td className="text-right whitespace-nowrap">
-                  <div className="flex gap-1 justify-end">
-                    <button type="button" className="btn btn-xs btn-success" onClick={commitAdd} disabled={!newDraft.displayName.trim()}>
-                      Add
-                    </button>
-                    <button type="button" className="btn btn-xs btn-ghost" onClick={cancelAdd}>
-                      Cancel
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            )}
-            {people.length === 0 && !addingRow && (
+            {people.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 1} className="text-center opacity-60 py-8">
-                  No participants yet. Add someone or upload a CSV file.
+                  No one here yet — type a name above or paste a list.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
-
-      {!addingRow && (
-        <div>
-          <button type="button" className="btn btn-sm btn-outline" onClick={startAdd}>
-            <Plus className="size-4" aria-hidden="true" /> Add Person
-          </button>
-        </div>
-      )}
     </div>
   );
 }
