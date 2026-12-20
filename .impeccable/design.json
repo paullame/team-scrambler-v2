@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T10:22:49Z",
+  "title": "Design System: Team Scrambler",
+  "extensions": {
+    "colorMeta": {
+      "yolk": {
+        "role": "primary",
+        "displayName": "Yolk",
+        "canonical": "oklch(85.3% 0.1517 89.4)",
+        "tonalRamp": [
+          "oklch(18% 0.0662 89.4)",
+          "oklch(32% 0.1045 89.4)",
+          "oklch(45% 0.1338 89.4)",
+          "oklch(58% 0.1497 89.4)",
+          "oklch(70% 0.1497 89.4)",
+          "oklch(80% 0.1338 89.4)",
+          "oklch(89% 0.1045 89.4)",
+          "oklch(96% 0.0662 89.4)"
+        ]
+      },
+      "egg": {
+        "role": "neutral-bg",
+        "displayName": "Egg",
+        "canonical": "oklch(98.2% 0.0232 91.0)",
+        "tonalRamp": [
+          "oklch(18% 0.0101 91.0)",
+          "oklch(32% 0.016 91.0)",
+          "oklch(45% 0.0205 91.0)",
+          "oklch(58% 0.0229 91.0)",
+          "oklch(70% 0.0229 91.0)",
+          "oklch(80% 0.0205 91.0)",
+          "oklch(89% 0.016 91.0)",
+          "oklch(96% 0.0101 91.0)"
+        ]
+      },
+      "toast": {
+        "role": "secondary",
+        "displayName": "Toast",
+        "canonical": "oklch(76.5% 0.1399 73.0)",
+        "tonalRamp": [
+          "oklch(18% 0.0611 73.0)",
+          "oklch(32% 0.0964 73.0)",
+          "oklch(45% 0.1234 73.0)",
+          "oklch(58% 0.138 73.0)",
+          "oklch(70% 0.138 73.0)",
+          "oklch(80% 0.1234 73.0)",
+          "oklch(89% 0.0964 73.0)",
+          "oklch(96% 0.0611 73.0)"
+        ]
+      },
+      "crust": {
+        "role": "neutral-accent",
+        "displayName": "Crust",
+        "canonical": "oklch(46.6% 0.076 56.4)",
+        "tonalRamp": [
+          "oklch(18% 0.0332 56.4)",
+          "oklch(32% 0.0523 56.4)",
+          "oklch(45% 0.067 56.4)",
+          "oklch(58% 0.075 56.4)",
+          "oklch(70% 0.075 56.4)",
+          "oklch(80% 0.067 56.4)",
+          "oklch(89% 0.0523 56.4)",
+          "oklch(96% 0.0332 56.4)"
+        ]
+      },
+      "cocoa": {
+        "role": "neutral-ink",
+        "displayName": "Cocoa",
+        "canonical": "oklch(27.2% 0.0162 59.0)",
+        "tonalRamp": [
+          "oklch(18% 0.0071 59.0)",
+          "oklch(32% 0.0112 59.0)",
+          "oklch(45% 0.0143 59.0)",
+          "oklch(58% 0.016 59.0)",
+          "oklch(70% 0.016 59.0)",
+          "oklch(80% 0.0143 59.0)",
+          "oklch(89% 0.0112 59.0)",
+          "oklch(96% 0.0071 59.0)"
+        ]
+      },
+      "sage": {
+        "role": "tertiary",
+        "displayName": "Sage",
+        "canonical": "oklch(57.7% 0.0515 130.7)",
+        "tonalRamp": [
+          "oklch(18% 0.0225 130.7)",
+          "oklch(32% 0.0355 130.7)",
+          "oklch(45% 0.0454 130.7)",
+          "oklch(58% 0.0508 130.7)",
+          "oklch(70% 0.0508 130.7)",
+          "oklch(80% 0.0454 130.7)",
+          "oklch(89% 0.0355 130.7)",
+          "oklch(96% 0.0225 130.7)"
+        ]
+      },
+      "kitchen-surface": {
+        "role": "neutral-surface",
+        "displayName": "Kitchen Surface",
+        "canonical": "oklch(99.4% 0.0082 92.1)",
+        "tonalRamp": [
+          "oklch(18% 0.0036 92.1)",
+          "oklch(32% 0.0057 92.1)",
+          "oklch(45% 0.0072 92.1)",
+          "oklch(58% 0.0081 92.1)",
+          "oklch(70% 0.0081 92.1)",
+          "oklch(80% 0.0072 92.1)",
+          "oklch(89% 0.0057 92.1)",
+          "oklch(96% 0.0036 92.1)"
+        ]
+      },
+      "kitchen-soft": {
+        "role": "neutral-panel",
+        "displayName": "Kitchen Soft",
+        "canonical": "oklch(92.9% 0.044 90.0)",
+        "tonalRamp": [
+          "oklch(18% 0.0192 90.0)",
+          "oklch(32% 0.0303 90.0)",
+          "oklch(45% 0.0388 90.0)",
+          "oklch(58% 0.0434 90.0)",
+          "oklch(70% 0.0434 90.0)",
+          "oklch(80% 0.0388 90.0)",
+          "oklch(89% 0.0303 90.0)",
+          "oklch(96% 0.0192 90.0)"
+        ]
+      },
+      "kitchen-muted": {
+        "role": "neutral-muted",
+        "displayName": "Kitchen Muted",
+        "canonical": "oklch(48.3% 0.0332 65.3)",
+        "tonalRamp": [
+          "oklch(18% 0.0145 65.3)",
+          "oklch(32% 0.0229 65.3)",
+          "oklch(45% 0.0293 65.3)",
+          "oklch(58% 0.0327 65.3)",
+          "oklch(70% 0.0327 65.3)",
+          "oklch(80% 0.0293 65.3)",
+          "oklch(89% 0.0229 65.3)",
+          "oklch(96% 0.0145 65.3)"
+        ]
+      },
+      "kitchen-line": {
+        "role": "neutral-line",
+        "displayName": "Kitchen Line",
+        "canonical": "oklch(82.3% 0.0535 85.1)",
+        "tonalRamp": [
+          "oklch(18% 0.0234 85.1)",
+          "oklch(32% 0.0369 85.1)",
+          "oklch(45% 0.0472 85.1)",
+          "oklch(58% 0.0528 85.1)",
+          "oklch(70% 0.0528 85.1)",
+          "oklch(80% 0.0472 85.1)",
+          "oklch(89% 0.0369 85.1)",
+          "oklch(96% 0.0234 85.1)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Lilita One",
+        "purpose": "Brand and headings only — a chunky, rounded display face with a single 400 weight; never body copy."
+      },
+      "body": {
+        "displayName": "Inter",
+        "purpose": "All body copy, labels, and data; weights 400-800 with 650-780 for emphasis; inputs never below 1rem."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-ambient",
+        "value": "0 8px 22px rgb(45 37 31 / 0.07)",
+        "purpose": "Result cards, quality banner, chip and card surfaces (light theme); dark theme uses 0 8px 22px rgb(0 0 0 / 0.2)."
+      },
+      {
+        "name": "stir-resting",
+        "value": "0 6px 16px rgb(45 37 31 / 0.14)",
+        "purpose": "The primary Stir & scramble action at rest."
+      },
+      {
+        "name": "stir-hover",
+        "value": "0 8px 20px rgb(45 37 31 / 0.18)",
+        "purpose": "The primary action on hover — the same shadow, slightly deepened."
+      },
+      {
+        "name": "brand-egg",
+        "value": "drop-shadow(0 4px 5px rgb(45 37 31 / 0.18))",
+        "purpose": "The header mascot icon only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-transition",
+        "value": "160ms ease-out",
+        "purpose": "Background, border, and shadow transitions on chips and buttons; only under prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "chevron-rotate",
+        "value": "transform 180ms ease-out",
+        "purpose": "Disclosure chevron rotation; disabled under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs", "value": "480px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "700px" },
+      { "name": "lg", "value": "900px" },
+      { "name": "xl", "value": "1200px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Stir Button",
+      "kind": "button",
+      "refersTo": "button-stir",
+      "description": "The single primary action — full-width yolk button that stirs and scrambles the active recipe.",
+      "html": "<button class=\"ds-btn-stir\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z\"/><path d=\"M6 17h12\"/></svg>Stir &amp; scramble</button>",
+      "css": ".ds-btn-stir { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px; background: var(--yolk, #f6c945); color: var(--cocoa, #2d251f); border: 1px solid var(--cocoa, #2d251f); border-radius: 12px; box-shadow: 0 6px 16px rgb(45 37 31 / 0.14); font: 800 1rem Inter, system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; } .ds-btn-stir:hover:not(:disabled) { background: #ffd75e; box-shadow: 0 8px 20px rgb(45 37 31 / 0.18); } .ds-btn-stir:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; } .ds-btn-stir:disabled { opacity: 0.58; box-shadow: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Recipe Chip",
+      "kind": "chip",
+      "refersTo": "chip-recipe",
+      "description": "Pill-shaped recipe selector with icon and label; selected state fills yolk. Wraps a visually-hidden native radio.",
+      "html": "<label class=\"ds-chip-recipe\" data-selected=\"true\"><input type=\"radio\" name=\"recipe\" class=\"ds-chip-input\" checked><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M12 8v13\"/><path d=\"M3 12h18\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5\"/></svg><span>Secret Santa</span></label>",
+      "css": ".ds-chip-recipe { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #2d251f); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 700 0.84rem Inter, system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-chip-recipe:hover { border-color: var(--crust, #7a4e2d); } .ds-chip-recipe[data-selected=\"true\"] { background: var(--yolk, #f6c945); border-color: var(--cocoa, #2d251f); } .ds-chip-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } .ds-chip-recipe:has(.ds-chip-input:focus-visible) { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Criteria Chip",
+      "kind": "chip",
+      "refersTo": "chip-recipe",
+      "description": "Small pill listing a group column; removable columns carry an x button that tints error-red on hover.",
+      "html": "<span class=\"ds-chip-criteria\">Team<button type=\"button\" class=\"ds-chip-remove\" aria-label=\"Remove column Team\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span>",
+      "css": ".ds-chip-criteria { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 650 0.76rem Inter, system-ui, sans-serif; color: var(--cocoa, #2d251f); } .ds-chip-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; background: transparent; color: var(--kitchen-muted, #6c5b4b); border: 0; border-radius: 50%; cursor: pointer; } .ds-chip-remove:hover { background: rgb(164 59 50 / 0.14); color: #a43b32; } .ds-chip-remove:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Result Card",
+      "kind": "card",
+      "refersTo": "card-result",
+      "description": "The shared card anatomy for every result family — mixing bowls, gift circles, coffee tickets, seating tables, speed rounds.",
+      "html": "<div class=\"ds-card-result\"><h4 class=\"ds-card-title\">Team 1</h4><p class=\"ds-card-body\">Alice, Bob, Charlie</p></div>",
+      "css": ".ds-card-result { min-width: 0; padding: 16px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 14px; box-shadow: 0 8px 22px rgb(45 37 31 / 0.07); } .ds-card-title { margin: 0 0 12px; font: 400 0.96rem \"Lilita One\", system-ui, sans-serif; color: var(--cocoa, #2d251f); } .ds-card-body { margin: 0; font: 400 0.84rem Inter, system-ui, sans-serif; color: var(--kitchen-muted, #6c5b4b); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Bordered text field at 8px radius; never below 1rem text; caret and focus ring from kitchen tokens.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Type a name and press Enter\" aria-label=\"Add a person by name\">",
+      "css": ".ds-input { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #2d251f); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 8px; font: 400 1rem Inter, system-ui, sans-serif; caret-color: var(--crust, #7a4e2d); } .ds-input::placeholder { color: var(--kitchen-muted, #6c5b4b); opacity: 1; } .ds-input:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+    },
+    {
+      "name": "Disclosure Trigger",
+      "kind": "custom",
+      "refersTo": "card-result",
+      "description": "Full-width disclosure row with label, count pill, and rotating chevron; panel opens below a hairline divider.",
+      "html": "<button type=\"button\" class=\"ds-disclosure\" aria-expanded=\"false\"><span>Relationship rules</span><span class=\"ds-disclosure-count\">0</span><svg class=\"ds-disclosure-chevron\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-disclosure { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 4px 0; background: transparent; color: var(--cocoa, #2d251f); border: 0; border-top: 1px solid var(--kitchen-line, #d5c39e); font: 780 0.94rem Inter, system-ui, sans-serif; text-align: start; cursor: pointer; } .ds-disclosure-count { display: inline-grid; place-items: center; min-width: 26px; height: 24px; margin-left: auto; padding: 0 7px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 400 0.72rem Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-disclosure-chevron { flex: 0 0 auto; color: var(--kitchen-muted, #6c5b4b); transition: transform 180ms ease-out; } .ds-disclosure[aria-expanded=\"true\"] .ds-disclosure-chevron { transform: rotate(180deg); } .ds-disclosure:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A simple, playful scrambled-eggs theme",
+    "overview": "Team Scrambler looks like a friendly kitchen counter, not a corporate dashboard. The whole visual world comes from one idea: cracking eggs and stirring a pot. Yolk yellow marks the action, warm egg tones carry the surfaces, and a chunky display face gives the brand its smile. The mood is simple and playful — never corporate, never sleek-tech.\n\nEvery surface is warm. There is no pure white, no pure black, no cool gray anywhere in the system; even the borders and muted text are tinted from the same toasted palette. Depth is soft and paper-like: hairline warm borders with one low ambient shadow, so cards feel like they rest on the counter rather than float above it.\n\nConfirmed rejections: corporate dashboard aesthetics, cool grays, gradient text, glassmorphism, and decorative blur — none of these exist in the incumbent system and none should be introduced.",
+    "keyCharacteristics": [
+      "Warm, food-derived palette with zero cool neutrals",
+      "Two type voices: Lilita One for display, Inter for everything else",
+      "Soft-layered elevation: 1px warm border plus one low ambient shadow",
+      "Pills for small controls, 12–16px radii for cards and panels",
+      "One yolk moment per view: the action and the selection wear yellow",
+      "Motion is brief (160ms ease-out) and fully honors reduced-motion"
+    ],
+    "rules": [
+      {
+        "name": "The Yolk Rule",
+        "body": "Yolk is reserved for action and selection — the header band, the stir button, the selected chip, the dark-theme focus ring. If everything is yolk, nothing is; one yolk moment per view.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Rule",
+        "body": "Every neutral carries warmth from the same toasted hue family. Pure gray, pure black, and pure white are never used, and muted text is tinted from crust rather than desaturated.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Voice Rule",
+        "body": "Lilita One speaks only in the brand and headings; Inter carries all body copy, labels, and data. Never set paragraphs or table cells in the display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Counter Rule",
+        "body": "Depth comes from one soft ambient shadow over a 1px warm border — paper on a counter, not floating glass. Hover states deepen the same shadow slightly; no component stacks multiple shadows or uses colored halos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reserve yolk (#f6c945) for the primary action and selected states, with cocoa text on it.",
+      "Do keep every neutral warm — egg, surface, soft, cocoa, and crust tints only.",
+      "Do set display text in Lilita One and body text in Inter, at the observed sizes.",
+      "Do use pills (999px) for small controls and 12–16px radii for cards and panels.",
+      "Do keep transitions at 160ms ease-out (180ms for the chevron) and only under prefers-reduced-motion: no-preference.",
+      "Do use the 3px kitchen-focus outline with 3px offset on every focus-visible control."
+    ],
+    "donts": [
+      "Don't introduce pure gray, pure black, or pure white — every neutral carries warmth.",
+      "Don't set body copy, labels, or table data in Lilita One; it is a display face only.",
+      "Don't add gradients, gradient text, glassmorphism, or decorative blur — none exist in this system.",
+      "Don't ship browser-default focus rings, selection colors, or scrollbars; use the kitchen tokens.",
+      "Don't animate for users who prefer reduced motion; keep the interface static and remove artificial delays.",
+      "Don't stack multiple shadows or use zero-offset colored halos; one ambient shadow per component."
+    ]
+  }
+}
