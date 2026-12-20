@@ -42,6 +42,8 @@ export interface CriteriaField {
 export interface ParsedCSV {
   people: Participant[];
   criteria: CriteriaField[];
+  /** Rows where no name column had a value and the "Person N" fallback label was used. */
+  nameFallbacks: number;
 }
 
 /** @deprecated Use `Participant`; retained while consumers migrate. */

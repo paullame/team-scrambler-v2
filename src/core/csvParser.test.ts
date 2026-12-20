@@ -270,3 +270,109 @@ it("criteria – values are deduplicated case-insensitively", () => {
   const { criteria } = parseCSV(csv);
   expect(criteria[0].values).toEqual(["Female"]);
 });
+
+// ---------------------------------------------------------------------------
+// Hardening – real-world header variants (F1)
+// ---------------------------------------------------------------------------
+
+it("hardening – accepts spaced headers like 'First Name' / 'Last Name'", () => {
+  const csv = `First Name,Last Name,Gender\nAlice,MARTIN,female\nBob,DUPONT,male`;
+  const { people, criteria } = parseCSV(csv);
+  expect(people[0].displayName).toEqual("Alice MARTIN");
+  expect(people[1].displayName).toEqual("Bob DUPONT");
+  // Criteria keep their original headers as keys
+  expect(criteria.map((c) => c.key)).toEqual(["Gender"]);
+  expect(criteria[0].label).toEqual("Gender");
+});
+
+it("hardening – accepts 'E-mail Address' as a name column", () => {
+  const csv = `E-mail Address,Department\nalice@example.com,MKT\nbob@example.com,OPS`;
+  const { people, criteria } = parseCSV(csv);
+  expect(people[0].displayName).toEqual("alice@example.com");
+  expect(criteria.map((c) => c.key)).toEqual(["Department"]);
+});
+
+it("hardening – accepts 'Full Name' and 'Display Name' variants", () => {
+  const csv = `Full Name,Team\nJohn Smith,A\nJane Doe,B`;
+  const { people } = parseCSV(csv);
+  expect(people[0].displayName).toEqual("John Smith");
+
+  const csv2 = `Display Name,Team\nAlias One,A`;
+  expect(parseCSV(csv2).people[0].displayName).toEqual("Alias One");
+});
+
+it("hardening – accepts underscored and hyphenated header variants", () => {
+  const csv = `first_name,last-name,group\nAlice,MARTIN,A`;
+  const { people } = parseCSV(csv);
+  expect(people[0].displayName).toEqual("Alice MARTIN");
+});
+
+it("hardening – toLabel keeps spaced headers readable", () => {
+  const { criteria } = parseCSV(`firstName,Team Name\nAlice,A`);
+  expect(criteria[0].label).toEqual("Team Name");
+});
+
+// ---------------------------------------------------------------------------
+// Hardening – manual name-column mapping
+// ---------------------------------------------------------------------------
+
+it("hardening – nameColumn option maps a non-standard header", () => {
+  const csv = `Prénom,Équipe\nAlice,A\nBob,B`;
+  const { people, criteria } = parseCSV(csv, { nameColumn: "Prénom" });
+  expect(people.map((p) => p.displayName)).toEqual(["Alice", "Bob"]);
+  expect(criteria.map((c) => c.key)).toEqual(["Équipe"]);
+});
+
+it("hardening – MissingNameColumnError carries headers for the mapping UI", () => {
+  const csv = `gender,entity\nfemale,MKT`;
+  try {
+    parseCSV(csv);
+    expect.unreachable("should have thrown");
+  } catch (error) {
+    expect(error).toBeInstanceOf(Error);
+    const err = error as Error & { headers?: string[]; name?: string };
+    expect(err.name).toEqual("MissingNameColumnError");
+    expect(err.headers).toEqual(["gender", "entity"]);
+    expect(err.message).toContain("CSV must contain at least one name column");
+    expect(err.message).toContain("gender, entity");
+  }
+});
+
+it("hardening – mapping override takes priority for display names", () => {
+  const csv = `displayName,Prénom\nAlias,Alice`;
+  const { people } = parseCSV(csv, { nameColumn: "Prénom" });
+  expect(people[0].displayName).toEqual("Alice");
+});
+
+// ---------------------------------------------------------------------------
+// Hardening – fallback reporting and field-count validation
+// ---------------------------------------------------------------------------
+
+it("hardening – counts rows that needed the Person N fallback", () => {
+  const csv = `firstName,gender\n,female\nAlice,male\n,male`;
+  const { people, nameFallbacks } = parseCSV(csv);
+  expect(nameFallbacks).toEqual(2);
+  expect(people[0].displayName).toMatch(/^Person \d+$/);
+  expect(people[1].displayName).toEqual("Alice");
+});
+
+it("hardening – nameFallbacks is zero for clean imports", () => {
+  const { nameFallbacks } = parseCSV(FULL_NAME_CSV);
+  expect(nameFallbacks).toEqual(0);
+});
+
+it("hardening – empty CSV reports zero fallbacks", () => {
+  const result = parseCSV(EMPTY_ROWS_CSV);
+  expect(result.nameFallbacks).toEqual(0);
+});
+
+it("hardening – rows with more fields than the header throw a clear error", () => {
+  const csv = `firstName,gender\nAlice,female,unexpected`;
+  expect(() => parseCSV(csv)).toThrow(/more fields than the header/);
+});
+
+it("hardening – extra-fields rows do not crash the blank-row filter", () => {
+  // Regression: __parsed_extra is an array; the blank-row filter must not call .trim() on it.
+  const csv = `firstName,gender\nAlice,female,extra\nBob,male`;
+  expect(() => parseCSV(csv)).toThrow(/more fields than the header/);
+});

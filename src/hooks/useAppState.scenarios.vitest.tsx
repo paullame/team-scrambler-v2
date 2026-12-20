@@ -50,7 +50,9 @@ describe("useAppState scenario lifecycle", () => {
     const destination = result.current.teams.find((team) => team.id !== source.id)!;
     expect(destination.members.some((member) => member.id === second.id)).toBe(true);
     act(() => result.current.handleMoveMember(second.id, destination.id, source.id));
-    expect(result.current.parseError).toMatch(/different-groups rule/);
+    expect(result.current.parseError).toBe(
+      `${first.displayName} and ${second.displayName} must be in different groups — move one to another group or remove the rule.`,
+    );
     expect(result.current.teams.find((team) => team.id === source.id)?.members.some((member) => member.id === second.id)).toBe(false);
   });
 });

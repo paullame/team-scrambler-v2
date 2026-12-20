@@ -1,6 +1,6 @@
 import type { CriteriaField, PairConstraint, Participant } from "../types.ts";
 import { normalizeCriterionValue } from "./criteria.ts";
-import { ConstraintSolverError, validatePairConstraints } from "./constraints.ts";
+import { ConstraintSolverError, describePairConstraint, validatePairConstraints } from "./constraints.ts";
 import { seededRandom, shuffleInPlace, shuffled } from "./random.ts";
 
 interface PartitionOptions {
@@ -19,13 +19,19 @@ export function distributedGroupSizes(total: number, groupCount: number, seed: n
 export function validateGroupingConstraints(constraints: PairConstraint[], groups: Participant[][]): string[] {
   const groupByParticipant = new Map<string, number>();
   groups.forEach((members, groupIndex) => members.forEach((member) => groupByParticipant.set(member.id, groupIndex)));
+  const participants = groups.flat();
   const errors: string[] = [];
   for (const constraint of constraints) {
     const firstGroup = groupByParticipant.get(constraint.firstId);
     const secondGroup = groupByParticipant.get(constraint.secondId);
     if (firstGroup === undefined || secondGroup === undefined) continue;
-    if (constraint.kind === "together" && firstGroup !== secondGroup) errors.push("A same-group rule was violated.");
-    if (constraint.kind === "apart" && firstGroup === secondGroup) errors.push("A different-groups rule was violated.");
+    const description = describePairConstraint(constraint, participants, "group");
+    if (constraint.kind === "together" && firstGroup !== secondGroup) {
+      errors.push(`${description} — move them back together or remove the rule.`);
+    }
+    if (constraint.kind === "apart" && firstGroup === secondGroup) {
+      errors.push(`${description} — move one to another group or remove the rule.`);
+    }
   }
   return [...new Set(errors)];
 }
