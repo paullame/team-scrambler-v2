@@ -39,6 +39,6 @@ describe("PeopleTable", () => {
 
   it("renders an actionable empty state", () => {
     render(<PeopleTable people={[]} criteria={criteria} onChange={vi.fn()} />);
-    expect(screen.getByText(/No participants yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/No one here yet/i)).toBeInTheDocument();
   });
 });

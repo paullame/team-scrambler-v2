@@ -11,6 +11,8 @@ const scenarios = [
 for (const scenario of scenarios) {
   test(`${scenario.label} generates and exports a result`, async ({ page }) => {
     await page.goto("/");
+    await page.getByText("Import CSV", { exact: true }).click();
+    await page.locator('input[type="file"]').setInputFiles("data/example.csv");
     const recipe = page.getByRole("radio", { name: new RegExp(scenario.label, "i") });
     await page.getByText(scenario.label, { exact: true }).click();
     await expect(recipe).toBeChecked();
@@ -23,16 +25,17 @@ for (const scenario of scenarios) {
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe(scenario.file);
 
-    await page.getByRole("button", { name: /^People/ }).click();
     await page.getByRole("button", { name: "Edit row" }).first().click();
     await page.getByRole("textbox", { name: /Name for/i }).fill("Updated Participant");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Nothing plated yet")).toBeVisible();
+    await expect(page.getByText(/Inputs changed — stir again/)).toBeVisible();
   });
 }
 
 test("pair rules are mode-aware and invalidate results", async ({ page }) => {
   await page.goto("/");
+  await page.getByText("Import CSV", { exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles("data/example.csv");
   await page.getByText("Secret Santa", { exact: true }).click();
   await page.getByRole("button", { name: /^Relationship rules/ }).click();
   const first = page.getByLabel("First person for pair rule");
@@ -46,7 +49,8 @@ test("pair rules are mode-aware and invalidate results", async ({ page }) => {
   await page.getByRole("button", { name: "Stir & scramble" }).click();
   await expect(page.getByText("Gift circles", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Remove rule:/ }).click();
-  await expect(page.getByText("Nothing plated yet")).toBeVisible();
+  await expect(page.getByText(/Inputs changed — stir again/)).toBeVisible();
+  await expect(page.getByText("Gift circles", { exact: true })).toBeVisible();
 });
 
 test("GoT presets generate constrained gifts and can be cleared", async ({ page }) => {
@@ -61,6 +65,6 @@ test("GoT presets generate constrained gifts and can be cleared", async ({ page 
   await expect(page.getByText(/Jon Snow gives to Samwell Tarly/)).toBeAttached();
 
   await page.getByRole("button", { name: "Clear all pair rules" }).click();
-  await expect(page.getByText("Nothing plated yet")).toBeVisible();
+  await expect(page.getByText(/Inputs changed — stir again/)).toBeVisible();
   await expect(page.getByRole("list", { name: "Current pair rules" })).toHaveCount(0);
 });

@@ -1,24 +1,15 @@
 import { useState } from "react";
-import type { CriteriaField, Participant } from "../types.ts";
-
-function blankParticipant(criteria: CriteriaField[]): Participant {
-  return {
-    id: crypto.randomUUID(),
-    displayName: "",
-    criteria: Object.fromEntries(criteria.map((c) => [c.key, ""])),
-  };
-}
+import type { Participant } from "../types.ts";
 
 /**
- * Manages inline edit state and add-row state for the people table.
+ * Manages inline edit state for the people table.
  * Calls `onChange` with the updated full list whenever a commit or delete
- * operation succeeds.
+ * operation succeeds. New participants come from the quick-add bar above
+ * the table, not from this hook.
  */
-export function useTableEdit(people: Participant[], criteria: CriteriaField[], onChange: (people: Participant[]) => void) {
+export function useTableEdit(people: Participant[], onChange: (people: Participant[]) => void) {
   const [editId, setEditId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Participant | null>(null);
-  const [addingRow, setAddingRow] = useState(false);
-  const [newDraft, setNewDraft] = useState<Participant>(() => blankParticipant(criteria));
 
   // ── Edit ──────────────────────────────────────────────────────────────
 
@@ -49,40 +40,13 @@ export function useTableEdit(people: Participant[], criteria: CriteriaField[], o
     onChange(people.filter((p) => p.id !== id));
   }
 
-  // ── Add ───────────────────────────────────────────────────────────────
-
-  function startAdd() {
-    setNewDraft(blankParticipant(criteria));
-    setAddingRow(true);
-  }
-
-  function cancelAdd() {
-    setAddingRow(false);
-  }
-
-  function commitAdd() {
-    if (!newDraft.displayName.trim()) return;
-    onChange([...people, { ...newDraft, displayName: newDraft.displayName.trim() }]);
-    setAddingRow(false);
-  }
-
-  function setNewField(key: string, value: string) {
-    setNewDraft((d) => (key === "displayName" ? { ...d, displayName: value } : { ...d, criteria: { ...d.criteria, [key]: value } }));
-  }
-
   return {
     editId,
     editDraft,
-    addingRow,
-    newDraft,
     startEdit,
     cancelEdit,
     commitEdit,
     setDraftField,
     deletePerson,
-    startAdd,
-    cancelAdd,
-    commitAdd,
-    setNewField,
   };
 }

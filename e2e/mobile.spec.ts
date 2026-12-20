@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("mobile keeps stirring reachable and the seating map inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByText("Import CSV", { exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles("data/example.csv");
   await page.getByText("Seating Plan", { exact: true }).click();
 
   const scramble = page.getByRole("button", { name: "Stir & scramble" });
@@ -18,6 +20,14 @@ test("mobile keeps stirring reachable and the seating map inside the viewport", 
 
   const overflow = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("body *")]
+      .filter((element) => {
+        // Elements inside a horizontal scroll region (e.g. the people table) are contained by design.
+        for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+          const overflowX = getComputedStyle(parent).overflowX;
+          if (overflowX === "auto" || overflowX === "scroll" || overflowX === "hidden") return false;
+        }
+        return true;
+      })
       .map((element) => {
         const rect = element.getBoundingClientRect();
         return {

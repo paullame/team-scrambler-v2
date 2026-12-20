@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import exampleCsv from "../../data/example.csv?raw";
 import gotCsv from "../../data/got-characters.csv?raw";
-import { parseCSV } from "../core/csvParser.ts";
+import { MissingNameColumnError, parseCSV } from "../core/csvParser.ts";
+import { clearPersistedGroup, loadPersistedGroup, savePersistedGroup } from "../core/persistence.ts";
 import { createGotScenarioConstraints } from "../data/gotPresets.ts";
+import { exampleDatasetOptions } from "../data/exampleDatasets.ts";
 import type { ExampleDatasetId } from "../data/exampleDatasets.ts";
-import { refreshCriteriaValues } from "../core/criteria.ts";
+import { normalizeCriterionValue, refreshCriteriaValues } from "../core/criteria.ts";
 import { validateGroupingConstraints } from "../core/partition.ts";
 import { createRandomSeed } from "../core/random.ts";
 import { createDefaultScenarioConfigs, emptyScenarioConstraints, generateScenario, scenarioRegistry, validateScenario } from "../scenarios/index.ts";
@@ -17,31 +19,115 @@ const DEFAULT_PARSED = parseCSV(exampleCsv);
 const GOT_PARSED = parseCSV(gotCsv);
 const DEFAULT_FILE_NAME = "example.csv";
 
+export type ErrorSource = "csv" | "validation" | "solver" | "move";
+
+export interface ScramblerError {
+  source: ErrorSource;
+  messages: string[];
+}
+
+interface GroupSnapshot {
+  people: Participant[];
+  criteria: CriteriaField[];
+  configs: ScenarioConfigs;
+  constraintsByScenario: Record<ScenarioId, PairConstraint[]>;
+  participantRevision: number;
+  fileName: string;
+  exampleId: ExampleDatasetId | "custom";
+  run: AnyScenarioRun | null;
+  runStale: boolean;
+}
+
+interface UndoNotice {
+  message: string;
+  snapshot: GroupSnapshot;
+}
+
+function criterionKey(label: string, existing: CriteriaField[]): string {
+  const base =
+    label
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "column";
+  let key = base;
+  let suffix = 2;
+  while (existing.some((criterion) => criterion.key === key)) key = `${base}-${suffix++}`;
+  return key;
+}
+
 /** Owns input state, per-scenario settings and rules, and immutable generated results. */
 export function useAppState() {
-  const [fileName, setFileName] = useState(DEFAULT_FILE_NAME);
-  const [exampleId, setExampleId] = useState<ExampleDatasetId | "custom">("office");
-  const [parseError, setParseError] = useState<string>();
-  const [people, setPeopleState] = useState<Participant[]>(DEFAULT_PARSED.people);
-  const [criteria, setCriteria] = useState<CriteriaField[]>(DEFAULT_PARSED.criteria);
-  const [activeScenario, setActiveScenarioState] = useState<ScenarioId>("team-balancing");
-  const [configs, setConfigs] = useState<ScenarioConfigs>(() => createDefaultScenarioConfigs(DEFAULT_PARSED.criteria, DEFAULT_PARSED.people.length));
-  const [constraintsByScenario, setConstraintsByScenario] = useState<Record<ScenarioId, PairConstraint[]>>(emptyScenarioConstraints);
-  const [participantRevision, setParticipantRevision] = useState(0);
-  const [run, setRun] = useState<AnyScenarioRun | null>(null);
+  // Restored once, before first render; null when storage is empty, corrupt, or unavailable.
+  const [restored] = useState(loadPersistedGroup);
+  const restoredScenario: ScenarioId = restored && restored.activeScenario in scenarioRegistry ? restored.activeScenario : "team-balancing";
+  const restoredExampleId: ExampleDatasetId | "custom" = restored?.exampleId === "office" || restored?.exampleId === "got" ? restored.exampleId : "custom";
+
+  const [fileName, setFileName] = useState(restored?.fileName ?? "");
+  const [exampleId, setExampleId] = useState<ExampleDatasetId | "custom">(restoredExampleId);
+  const [error, setError] = useState<ScramblerError | null>(null);
+  const [pendingMapping, setPendingMapping] = useState<{ text: string; fileName: string; headers: string[] }>();
+  const [importNotice, setImportNotice] = useState<string>();
+  const [people, setPeopleState] = useState<Participant[]>(restored?.people ?? []);
+  const [criteria, setCriteria] = useState<CriteriaField[]>(restored?.criteria ?? []);
+  const [activeScenario, setActiveScenarioState] = useState<ScenarioId>(restoredScenario);
+  const [configs, setConfigs] = useState<ScenarioConfigs>(() => restored?.configs ?? createDefaultScenarioConfigs([], 0));
+  const [constraintsByScenario, setConstraintsByScenario] = useState<Record<ScenarioId, PairConstraint[]>>(
+    restored?.constraintsByScenario ?? emptyScenarioConstraints(),
+  );
+  const [participantRevision, setParticipantRevision] = useState(restored?.participantRevision ?? 0);
+  const [result, setResult] = useState<{ run: AnyScenarioRun | null; stale: boolean }>({ run: null, stale: false });
+  const [undoNotice, setUndoNotice] = useState<UndoNotice | null>(null);
+  const [restoreNotice, setRestoreNotice] = useState<string | undefined>(() =>
+    restored && restored.people.length > 0
+      ? `Welcome back — restored your last group (${restored.people.length} ${restored.people.length === 1 ? "person" : "people"}).`
+      : undefined,
+  );
+
+  // Write-through persistence: saved state exists only while there is content
+  // worth restoring; an empty group wipes the key (first visit, Clear group).
+  useEffect(() => {
+    const hasContent = people.length > 0 || criteria.length > 0 || fileName !== "" || Object.values(constraintsByScenario).some((rules) => rules.length > 0);
+    if (!hasContent) {
+      clearPersistedGroup();
+      return;
+    }
+    savePersistedGroup({
+      people,
+      criteria,
+      configs,
+      constraintsByScenario,
+      activeScenario,
+      fileName,
+      exampleId,
+      participantRevision,
+    });
+  }, [people, criteria, configs, constraintsByScenario, activeScenario, fileName, exampleId, participantRevision]);
+
+  // Undo offers expire on their own; a new replacement supersedes the previous one.
+  useEffect(() => {
+    if (!undoNotice) return;
+    const timer = setTimeout(() => setUndoNotice(null), 10_000);
+    return () => clearTimeout(timer);
+  }, [undoNotice]);
 
   const constraints = constraintsByScenario[activeScenario];
+  const run = result.run;
+  const runStale = result.stale && run !== null;
   const teams = run?.kind === "team-balancing" ? run.result.teams : [];
   const quality = run?.kind === "team-balancing" ? run.result.quality : null;
 
-  function invalidate() {
-    setRun(null);
-    setParseError(undefined);
+  /**
+   * Input edits keep the current result visible but stamped stale; only changes
+   * that make the result meaningless (recipe switch, Clear group) discard it.
+   */
+  function invalidate(options: { discardResult?: boolean } = {}) {
+    setResult((current) => (options.discardResult || !current.run ? { run: null, stale: false } : { run: current.run, stale: true }));
+    setError(null);
   }
 
   function setActiveScenario(next: ScenarioId) {
     setActiveScenarioState(next);
-    invalidate();
+    invalidate({ discardResult: true });
   }
 
   function setScenarioConfig(id: ScenarioId, next: ScenarioConfig) {
@@ -77,50 +163,201 @@ export function useAppState() {
     invalidate();
   }
 
+  /** Adds participants by name; returns how many were added and which names were skipped as duplicates. */
+  function addPeople(names: string[]): { added: number; skipped: string[] } {
+    const seen = new Set(people.map((person) => normalizeCriterionValue(person.displayName)));
+    const skipped: string[] = [];
+    const fresh: Participant[] = [];
+    for (const raw of names) {
+      const displayName = raw.trim();
+      if (!displayName) continue;
+      const canonical = normalizeCriterionValue(displayName);
+      if (seen.has(canonical)) {
+        skipped.push(displayName);
+        continue;
+      }
+      seen.add(canonical);
+      fresh.push({ id: crypto.randomUUID(), displayName, criteria: Object.fromEntries(criteria.map((criterion) => [criterion.key, ""])) });
+    }
+    if (fresh.length > 0) setPeople([...people, ...fresh]);
+    return { added: fresh.length, skipped };
+  }
+
+  /** Adds a column; every participant gets an empty value and balancing scenarios select it by default. */
+  function addCriterion(label: string) {
+    const trimmed = label.trim();
+    if (!trimmed) return;
+    const key = criterionKey(trimmed, criteria);
+    setCriteria((current) => [...current, { key, label: trimmed, values: [] }]);
+    setPeople(people.map((person) => ({ ...person, criteria: { ...person.criteria, [key]: "" } })));
+    setConfigs((current) => ({
+      ...current,
+      "team-balancing": { ...current["team-balancing"], balanceCriteria: [...current["team-balancing"].balanceCriteria, key] },
+      "seating-plan": { ...current["seating-plan"], balanceCriteria: [...current["seating-plan"].balanceCriteria, key] },
+    }));
+    invalidate();
+  }
+
+  /** Removes a column and prunes its values from participants and scenario configs. */
+  function removeCriterion(key: string) {
+    setCriteria((current) => current.filter((criterion) => criterion.key !== key));
+    setPeople(
+      people.map((person) => {
+        const nextCriteria = { ...person.criteria };
+        delete nextCriteria[key];
+        return { ...person, criteria: nextCriteria };
+      }),
+    );
+    setConfigs((current) => ({
+      ...current,
+      "team-balancing": { ...current["team-balancing"], balanceCriteria: current["team-balancing"].balanceCriteria.filter((k) => k !== key) },
+      "seating-plan": { ...current["seating-plan"], balanceCriteria: current["seating-plan"].balanceCriteria.filter((k) => k !== key) },
+    }));
+    invalidate();
+  }
+
+  function clearGroup() {
+    setPeopleState([]);
+    setCriteria([]);
+    setConfigs(createDefaultScenarioConfigs([], 0));
+    setConstraintsByScenario(emptyScenarioConstraints());
+    setParticipantRevision((revision) => revision + 1);
+    setResult({ run: null, stale: false });
+    setFileName("");
+    setExampleId("custom");
+    setError(null);
+    setPendingMapping(undefined);
+    setImportNotice(undefined);
+    setRestoreNotice(undefined);
+    setUndoNotice(null);
+    clearPersistedGroup();
+  }
+
+  function dismissRestoreNotice() {
+    setRestoreNotice(undefined);
+  }
+
+  /** Captures the current group so a replacing import can be undone. */
+  function offerUndo(message: string) {
+    if (people.length === 0 && criteria.length === 0) {
+      setUndoNotice(null);
+      return;
+    }
+    setUndoNotice({
+      message,
+      snapshot: {
+        people,
+        criteria,
+        configs,
+        constraintsByScenario,
+        participantRevision,
+        fileName,
+        exampleId,
+        run,
+        runStale,
+      },
+    });
+  }
+
+  function undoReplace() {
+    if (!undoNotice) return;
+    const { snapshot } = undoNotice;
+    setPeopleState(snapshot.people);
+    setCriteria(snapshot.criteria);
+    setConfigs(snapshot.configs);
+    setConstraintsByScenario(snapshot.constraintsByScenario);
+    setParticipantRevision(snapshot.participantRevision);
+    setFileName(snapshot.fileName);
+    setExampleId(snapshot.exampleId);
+    setResult({ run: snapshot.run, stale: snapshot.runStale });
+    setError(null);
+    setPendingMapping(undefined);
+    setImportNotice(undefined);
+    setUndoNotice(null);
+  }
+
+  function dismissUndo() {
+    setUndoNotice(null);
+  }
+
   function handleLoadExample(id: ExampleDatasetId) {
     const parsed = id === "got" ? GOT_PARSED : DEFAULT_PARSED;
+    const label = exampleDatasetOptions.find((option) => option.id === id)?.label ?? id;
+    offerUndo(`Replaced your group with the “${label}” example.`);
     setPeopleState(parsed.people);
     setCriteria(parsed.criteria);
     setConfigs(createDefaultScenarioConfigs(parsed.criteria, parsed.people.length));
     setConstraintsByScenario(id === "got" ? createGotScenarioConstraints(parsed.people) : emptyScenarioConstraints());
     setParticipantRevision((revision) => revision + 1);
-    setRun(null);
+    invalidate();
     setFileName(id === "got" ? "got-characters.csv" : DEFAULT_FILE_NAME);
     setExampleId(id);
-    setParseError(undefined);
+    setPendingMapping(undefined);
+    setImportNotice(undefined);
+    setRestoreNotice(undefined);
   }
 
-  function handleLoad(text: string, name: string) {
+  function handleLoad(text: string, name: string, nameColumn?: string) {
+    setImportNotice(undefined);
+    setRestoreNotice(undefined);
     try {
-      const parsed = parseCSV(text);
+      const parsed = parseCSV(text, nameColumn ? { nameColumn } : undefined);
+      offerUndo(`Replaced your group with “${name}”.`);
       setPeopleState(parsed.people);
       setCriteria(parsed.criteria);
       setConfigs(createDefaultScenarioConfigs(parsed.criteria, parsed.people.length));
       setConstraintsByScenario(emptyScenarioConstraints());
       setParticipantRevision((revision) => revision + 1);
-      setRun(null);
+      invalidate();
       setFileName(name);
       setExampleId("custom");
-      setParseError(undefined);
-    } catch (error) {
-      setParseError(error instanceof Error ? error.message : "Failed to parse CSV. Check the file and try again.");
+      setPendingMapping(undefined);
+      if (parsed.nameFallbacks > 0) {
+        setImportNotice(
+          `${parsed.nameFallbacks} ${parsed.nameFallbacks === 1 ? "row had" : "rows had"} no name value and ${parsed.nameFallbacks === 1 ? "was" : "were"} labeled with a fallback name ("Person N"). Check the name column in your file.`,
+        );
+      }
+    } catch (cause) {
+      if (cause instanceof MissingNameColumnError) {
+        setPendingMapping({ text, fileName: name, headers: cause.headers });
+        setError(null);
+        return;
+      }
+      setPendingMapping(undefined);
+      setError({ source: "csv", messages: [cause instanceof Error ? cause.message : "Failed to parse CSV. Check the file and try again."] });
     }
+  }
+
+  /** Completes a pending import using the user's chosen name column. */
+  function resolveMapping(header: string) {
+    if (!pendingMapping) return;
+    handleLoad(pendingMapping.text, pendingMapping.fileName, header);
+  }
+
+  function cancelMapping() {
+    setPendingMapping(undefined);
   }
 
   function handleScramble(seed = createRandomSeed()) {
     const errors = validateScenario(activeScenario, people, criteria, configs, constraints);
     if (errors.length > 0) {
-      setRun(null);
-      setParseError(errors[0]);
+      invalidate();
+      setError({ source: "validation", messages: errors });
       return false;
     }
     try {
-      setRun(generateScenario(activeScenario, people, criteria, configs, constraints, seed, participantRevision));
-      setParseError(undefined);
+      setResult({
+        run: generateScenario(activeScenario, people, criteria, configs, constraints, seed, participantRevision),
+        stale: false,
+      });
+      setError(null);
       return true;
-    } catch (error) {
-      setRun(null);
-      setParseError(error instanceof Error ? error.message : "The scenario could not be generated. Relax the settings or pair rules and try again.");
+    } catch (cause) {
+      invalidate();
+      setError({
+        source: "solver",
+        messages: [cause instanceof Error ? cause.message : "The scenario could not be generated. Relax the settings or pair rules and try again."],
+      });
       return false;
     }
   }
@@ -130,24 +367,27 @@ export function useAppState() {
       teams: Extract<AnyScenarioRun, { kind: "team-balancing" }>["result"]["teams"],
     ) => Extract<AnyScenarioRun, { kind: "team-balancing" }>["result"]["teams"],
   ) {
-    setRun((current) => {
-      if (current?.kind !== "team-balancing") return current;
-      const updatedTeams = withMetrics(update(current.result.teams), criteria, current.config.balanceCriteria);
+    setResult((current) => {
+      if (current.run?.kind !== "team-balancing") return current;
+      const updatedTeams = withMetrics(update(current.run.result.teams), criteria, current.run.config.balanceCriteria);
       const errors = validateGroupingConstraints(
-        current.constraints,
+        current.run.constraints,
         updatedTeams.map((team) => team.members),
       );
       if (errors.length > 0) {
-        setParseError(errors[0]);
+        setError({ source: "move", messages: errors });
         return current;
       }
-      setParseError(undefined);
+      setError(null);
       return {
-        ...current,
-        result: {
-          teams: updatedTeams,
-          quality: computeQuality(updatedTeams, current.config.balanceCriteria, criteria),
+        run: {
+          ...current.run,
+          result: {
+            teams: updatedTeams,
+            quality: computeQuality(updatedTeams, current.run.config.balanceCriteria, criteria),
+          },
         },
+        stale: current.stale,
       };
     });
   }
@@ -183,9 +423,13 @@ export function useAppState() {
   return {
     fileName,
     exampleId,
-    parseError,
+    error,
     people,
     setPeople,
+    addPeople,
+    addCriterion,
+    removeCriterion,
+    clearGroup,
     criteria,
     activeScenario,
     setActiveScenario,
@@ -198,8 +442,18 @@ export function useAppState() {
     teams,
     quality,
     run,
+    runStale,
+    undoNotice,
+    undoReplace,
+    dismissUndo,
     handleLoad,
     handleLoadExample,
+    pendingMapping,
+    resolveMapping,
+    cancelMapping,
+    importNotice,
+    restoreNotice,
+    dismissRestoreNotice,
     handleScramble,
     handleRename,
     handleCycleEmoji,
