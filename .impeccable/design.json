@@ -1,175 +1,194 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T10:22:49Z",
+  "generatedAt": "2026-12-21T23:07:01Z",
   "title": "Design System: Team Scrambler",
   "extensions": {
     "colorMeta": {
       "yolk": {
         "role": "primary",
         "displayName": "Yolk",
-        "canonical": "oklch(85.3% 0.1517 89.4)",
+        "canonical": "oklch(85.3% 0.1628 85.2)",
         "tonalRamp": [
-          "oklch(18% 0.0662 89.4)",
-          "oklch(32% 0.1045 89.4)",
-          "oklch(45% 0.1338 89.4)",
-          "oklch(58% 0.1497 89.4)",
-          "oklch(70% 0.1497 89.4)",
-          "oklch(80% 0.1338 89.4)",
-          "oklch(89% 0.1045 89.4)",
-          "oklch(96% 0.0662 89.4)"
+          "oklch(18% 0.0711 85.2)",
+          "oklch(32% 0.1123 85.2)",
+          "oklch(45% 0.1436 85.2)",
+          "oklch(58% 0.1606 85.2)",
+          "oklch(70% 0.1606 85.2)",
+          "oklch(80% 0.1436 85.2)",
+          "oklch(89% 0.1123 85.2)",
+          "oklch(96% 0.0711 85.2)"
         ]
       },
       "egg": {
         "role": "neutral-bg",
         "displayName": "Egg",
-        "canonical": "oklch(98.2% 0.0232 91.0)",
+        "canonical": "oklch(96.5% 0.0277 88.7)",
         "tonalRamp": [
-          "oklch(18% 0.0101 91.0)",
-          "oklch(32% 0.016 91.0)",
-          "oklch(45% 0.0205 91.0)",
-          "oklch(58% 0.0229 91.0)",
-          "oklch(70% 0.0229 91.0)",
-          "oklch(80% 0.0205 91.0)",
-          "oklch(89% 0.016 91.0)",
-          "oklch(96% 0.0101 91.0)"
+          "oklch(18% 0.0121 88.7)",
+          "oklch(32% 0.0191 88.7)",
+          "oklch(45% 0.0244 88.7)",
+          "oklch(58% 0.0273 88.7)",
+          "oklch(70% 0.0273 88.7)",
+          "oklch(80% 0.0244 88.7)",
+          "oklch(89% 0.0191 88.7)",
+          "oklch(96% 0.0121 88.7)"
         ]
       },
       "toast": {
         "role": "secondary",
         "displayName": "Toast",
-        "canonical": "oklch(76.5% 0.1399 73.0)",
+        "canonical": "oklch(76.5% 0.1399 72.9)",
         "tonalRamp": [
-          "oklch(18% 0.0611 73.0)",
-          "oklch(32% 0.0964 73.0)",
-          "oklch(45% 0.1234 73.0)",
-          "oklch(58% 0.138 73.0)",
-          "oklch(70% 0.138 73.0)",
-          "oklch(80% 0.1234 73.0)",
-          "oklch(89% 0.0964 73.0)",
-          "oklch(96% 0.0611 73.0)"
+          "oklch(18% 0.0611 72.9)",
+          "oklch(32% 0.0965 72.9)",
+          "oklch(45% 0.1234 72.9)",
+          "oklch(58% 0.138 72.9)",
+          "oklch(70% 0.138 72.9)",
+          "oklch(80% 0.1234 72.9)",
+          "oklch(89% 0.0965 72.9)",
+          "oklch(96% 0.0611 72.9)"
         ]
       },
       "crust": {
         "role": "neutral-accent",
         "displayName": "Crust",
-        "canonical": "oklch(46.6% 0.076 56.4)",
+        "canonical": "oklch(54.7% 0.0663 69.8)",
         "tonalRamp": [
-          "oklch(18% 0.0332 56.4)",
-          "oklch(32% 0.0523 56.4)",
-          "oklch(45% 0.067 56.4)",
-          "oklch(58% 0.075 56.4)",
-          "oklch(70% 0.075 56.4)",
-          "oklch(80% 0.067 56.4)",
-          "oklch(89% 0.0523 56.4)",
-          "oklch(96% 0.0332 56.4)"
+          "oklch(18% 0.029 69.8)",
+          "oklch(32% 0.0458 69.8)",
+          "oklch(45% 0.0585 69.8)",
+          "oklch(58% 0.0654 69.8)",
+          "oklch(70% 0.0654 69.8)",
+          "oklch(80% 0.0585 69.8)",
+          "oklch(89% 0.0458 69.8)",
+          "oklch(96% 0.029 69.8)"
         ]
       },
       "cocoa": {
         "role": "neutral-ink",
         "displayName": "Cocoa",
-        "canonical": "oklch(27.2% 0.0162 59.0)",
+        "canonical": "oklch(22.4% 0.0184 70.4)",
         "tonalRamp": [
-          "oklch(18% 0.0071 59.0)",
-          "oklch(32% 0.0112 59.0)",
-          "oklch(45% 0.0143 59.0)",
-          "oklch(58% 0.016 59.0)",
-          "oklch(70% 0.016 59.0)",
-          "oklch(80% 0.0143 59.0)",
-          "oklch(89% 0.0112 59.0)",
-          "oklch(96% 0.0071 59.0)"
+          "oklch(18% 0.0081 70.4)",
+          "oklch(32% 0.0127 70.4)",
+          "oklch(45% 0.0163 70.4)",
+          "oklch(58% 0.0182 70.4)",
+          "oklch(70% 0.0182 70.4)",
+          "oklch(80% 0.0163 70.4)",
+          "oklch(89% 0.0127 70.4)",
+          "oklch(96% 0.0081 70.4)"
         ]
       },
-      "sage": {
-        "role": "tertiary",
-        "displayName": "Sage",
-        "canonical": "oklch(57.7% 0.0515 130.7)",
+      "ketchup": {
+        "role": "error-accent",
+        "displayName": "Ketchup",
+        "canonical": "oklch(56.5% 0.1753 30.4)",
         "tonalRamp": [
-          "oklch(18% 0.0225 130.7)",
-          "oklch(32% 0.0355 130.7)",
-          "oklch(45% 0.0454 130.7)",
-          "oklch(58% 0.0508 130.7)",
-          "oklch(70% 0.0508 130.7)",
-          "oklch(80% 0.0454 130.7)",
-          "oklch(89% 0.0355 130.7)",
-          "oklch(96% 0.0225 130.7)"
+          "oklch(18% 0.0766 30.4)",
+          "oklch(32% 0.121 30.4)",
+          "oklch(45% 0.1546 30.4)",
+          "oklch(58% 0.173 30.4)",
+          "oklch(70% 0.173 30.4)",
+          "oklch(80% 0.1546 30.4)",
+          "oklch(89% 0.121 30.4)",
+          "oklch(96% 0.0766 30.4)"
+        ]
+      },
+      "chive": {
+        "role": "tertiary",
+        "displayName": "Chive",
+        "canonical": "oklch(53.2% 0.1186 142.3)",
+        "tonalRamp": [
+          "oklch(18% 0.0518 142.3)",
+          "oklch(32% 0.0818 142.3)",
+          "oklch(45% 0.1046 142.3)",
+          "oklch(58% 0.117 142.3)",
+          "oklch(70% 0.117 142.3)",
+          "oklch(80% 0.1046 142.3)",
+          "oklch(89% 0.0818 142.3)",
+          "oklch(96% 0.0518 142.3)"
         ]
       },
       "kitchen-surface": {
         "role": "neutral-surface",
         "displayName": "Kitchen Surface",
-        "canonical": "oklch(99.4% 0.0082 92.1)",
+        "canonical": "oklch(99.4% 0.0082 91.5)",
         "tonalRamp": [
-          "oklch(18% 0.0036 92.1)",
-          "oklch(32% 0.0057 92.1)",
-          "oklch(45% 0.0072 92.1)",
-          "oklch(58% 0.0081 92.1)",
-          "oklch(70% 0.0081 92.1)",
-          "oklch(80% 0.0072 92.1)",
-          "oklch(89% 0.0057 92.1)",
-          "oklch(96% 0.0036 92.1)"
+          "oklch(18% 0.0036 91.5)",
+          "oklch(32% 0.0056 91.5)",
+          "oklch(45% 0.0072 91.5)",
+          "oklch(58% 0.0081 91.5)",
+          "oklch(70% 0.0081 91.5)",
+          "oklch(80% 0.0072 91.5)",
+          "oklch(89% 0.0056 91.5)",
+          "oklch(96% 0.0036 91.5)"
         ]
       },
       "kitchen-soft": {
         "role": "neutral-panel",
         "displayName": "Kitchen Soft",
-        "canonical": "oklch(92.9% 0.044 90.0)",
+        "canonical": "oklch(93.7% 0.0327 85.5)",
         "tonalRamp": [
-          "oklch(18% 0.0192 90.0)",
-          "oklch(32% 0.0303 90.0)",
-          "oklch(45% 0.0388 90.0)",
-          "oklch(58% 0.0434 90.0)",
-          "oklch(70% 0.0434 90.0)",
-          "oklch(80% 0.0388 90.0)",
-          "oklch(89% 0.0303 90.0)",
-          "oklch(96% 0.0192 90.0)"
+          "oklch(18% 0.0143 85.5)",
+          "oklch(32% 0.0225 85.5)",
+          "oklch(45% 0.0288 85.5)",
+          "oklch(58% 0.0322 85.5)",
+          "oklch(70% 0.0322 85.5)",
+          "oklch(80% 0.0288 85.5)",
+          "oklch(89% 0.0225 85.5)",
+          "oklch(96% 0.0143 85.5)"
         ]
       },
       "kitchen-muted": {
         "role": "neutral-muted",
         "displayName": "Kitchen Muted",
-        "canonical": "oklch(48.3% 0.0332 65.3)",
+        "canonical": "oklch(48.6% 0.0407 72.2)",
         "tonalRamp": [
-          "oklch(18% 0.0145 65.3)",
-          "oklch(32% 0.0229 65.3)",
-          "oklch(45% 0.0293 65.3)",
-          "oklch(58% 0.0327 65.3)",
-          "oklch(70% 0.0327 65.3)",
-          "oklch(80% 0.0293 65.3)",
-          "oklch(89% 0.0229 65.3)",
-          "oklch(96% 0.0145 65.3)"
+          "oklch(18% 0.0178 72.2)",
+          "oklch(32% 0.0281 72.2)",
+          "oklch(45% 0.0359 72.2)",
+          "oklch(58% 0.0401 72.2)",
+          "oklch(70% 0.0401 72.2)",
+          "oklch(80% 0.0359 72.2)",
+          "oklch(89% 0.0281 72.2)",
+          "oklch(96% 0.0178 72.2)"
         ]
       },
       "kitchen-line": {
         "role": "neutral-line",
         "displayName": "Kitchen Line",
-        "canonical": "oklch(82.3% 0.0535 85.1)",
+        "canonical": "oklch(78.6% 0.0621 82.4)",
         "tonalRamp": [
-          "oklch(18% 0.0234 85.1)",
-          "oklch(32% 0.0369 85.1)",
-          "oklch(45% 0.0472 85.1)",
-          "oklch(58% 0.0528 85.1)",
-          "oklch(70% 0.0528 85.1)",
-          "oklch(80% 0.0472 85.1)",
-          "oklch(89% 0.0369 85.1)",
-          "oklch(96% 0.0234 85.1)"
+          "oklch(18% 0.0271 82.4)",
+          "oklch(32% 0.0428 82.4)",
+          "oklch(45% 0.0548 82.4)",
+          "oklch(58% 0.0613 82.4)",
+          "oklch(70% 0.0613 82.4)",
+          "oklch(80% 0.0548 82.4)",
+          "oklch(89% 0.0428 82.4)",
+          "oklch(96% 0.0271 82.4)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Lilita One",
-        "purpose": "Brand and headings only — a chunky, rounded display face with a single 400 weight; never body copy."
+        "purpose": "Brand and headings only \u2014 a chunky, rounded display face with a single 400 weight; never body copy."
       },
       "body": {
-        "displayName": "Inter",
-        "purpose": "All body copy, labels, and data; weights 400-800 with 650-780 for emphasis; inputs never below 1rem."
+        "displayName": "Atkinson Hyperlegible",
+        "purpose": "All body copy, labels, and table cells; weights 400 and 700; inputs never below 1rem."
+      },
+      "data": {
+        "displayName": "Space Mono",
+        "purpose": "Short numeric data labels only \u2014 counts, scores, the order ticket, metric badges; never sentences."
       }
     },
     "shadows": [
       {
         "name": "card-ambient",
-        "value": "0 8px 22px rgb(45 37 31 / 0.07)",
-        "purpose": "Result cards, quality banner, chip and card surfaces (light theme); dark theme uses 0 8px 22px rgb(0 0 0 / 0.2)."
+        "value": "0 8px 22px rgb(33 26 18 / 0.08)",
+        "purpose": "Result cards, quality banner, chip and card surfaces (light theme); dark theme uses 0 8px 22px rgb(0 0 0 / 0.25)."
       },
       {
         "name": "stir-resting",
@@ -179,7 +198,7 @@
       {
         "name": "stir-hover",
         "value": "0 8px 20px rgb(45 37 31 / 0.18)",
-        "purpose": "The primary action on hover — the same shadow, slightly deepened."
+        "purpose": "The primary action on hover \u2014 the same shadow, slightly deepened."
       },
       {
         "name": "brand-egg",
@@ -197,14 +216,34 @@
         "name": "chevron-rotate",
         "value": "transform 180ms ease-out",
         "purpose": "Disclosure chevron rotation; disabled under reduced motion."
+      },
+      {
+        "name": "stir-miniature",
+        "value": "1900ms rAF timeline",
+        "purpose": "The live-miniature stir \u2014 pour, swirl, settle into clusters; reduced-motion renders the static settled frame with no artificial delay."
       }
     ],
     "breakpoints": [
-      { "name": "xs", "value": "480px" },
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "700px" },
-      { "name": "lg", "value": "900px" },
-      { "name": "xl", "value": "1200px" }
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "700px"
+      },
+      {
+        "name": "lg",
+        "value": "900px"
+      },
+      {
+        "name": "xl",
+        "value": "1200px"
+      }
     ]
   },
   "components": [
@@ -212,9 +251,9 @@
       "name": "Stir Button",
       "kind": "button",
       "refersTo": "button-stir",
-      "description": "The single primary action — full-width yolk button that stirs and scrambles the active recipe.",
+      "description": "The single primary action \u2014 full-width yolk button that stirs and scrambles the active recipe.",
       "html": "<button class=\"ds-btn-stir\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z\"/><path d=\"M6 17h12\"/></svg>Stir &amp; scramble</button>",
-      "css": ".ds-btn-stir { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px; background: var(--yolk, #f6c945); color: var(--cocoa, #2d251f); border: 1px solid var(--cocoa, #2d251f); border-radius: 12px; box-shadow: 0 6px 16px rgb(45 37 31 / 0.14); font: 800 1rem Inter, system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; } .ds-btn-stir:hover:not(:disabled) { background: #ffd75e; box-shadow: 0 8px 20px rgb(45 37 31 / 0.18); } .ds-btn-stir:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; } .ds-btn-stir:disabled { opacity: 0.58; box-shadow: none; cursor: not-allowed; }"
+      "css": ".ds-btn-stir { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 12px 16px; background: var(--yolk, #ffc531); color: var(--cocoa, #211a12); border: 1px solid var(--cocoa, #211a12); border-radius: 12px; box-shadow: 0 6px 16px rgb(45 37 31 / 0.14); font: 800 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; } .ds-btn-stir:hover:not(:disabled) { background: #ffd75e; box-shadow: 0 8px 20px rgb(45 37 31 / 0.18); } .ds-btn-stir:focus-visible { outline: 3px solid var(--crust, #8a6a45); outline-offset: 3px; } .ds-btn-stir:disabled { opacity: 0.58; box-shadow: none; cursor: not-allowed; }"
     },
     {
       "name": "Recipe Chip",
@@ -222,7 +261,7 @@
       "refersTo": "chip-recipe",
       "description": "Pill-shaped recipe selector with icon and label; selected state fills yolk. Wraps a visually-hidden native radio.",
       "html": "<label class=\"ds-chip-recipe\" data-selected=\"true\"><input type=\"radio\" name=\"recipe\" class=\"ds-chip-input\" checked><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"8\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M12 8v13\"/><path d=\"M3 12h18\"/><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5\"/></svg><span>Secret Santa</span></label>",
-      "css": ".ds-chip-recipe { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #2d251f); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 700 0.84rem Inter, system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-chip-recipe:hover { border-color: var(--crust, #7a4e2d); } .ds-chip-recipe[data-selected=\"true\"] { background: var(--yolk, #f6c945); border-color: var(--cocoa, #2d251f); } .ds-chip-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } .ds-chip-recipe:has(.ds-chip-input:focus-visible) { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+      "css": ".ds-chip-recipe { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #211a12); border: 1px solid var(--kitchen-line, #cdb68c); border-radius: 999px; font: 700 0.84rem 'Atkinson Hyperlegible', system-ui, sans-serif; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out; } .ds-chip-recipe:hover { border-color: var(--crust, #8a6a45); } .ds-chip-recipe[data-selected=\"true\"] { background: var(--yolk, #ffc531); border-color: var(--cocoa, #211a12); } .ds-chip-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } .ds-chip-recipe:has(.ds-chip-input:focus-visible) { outline: 3px solid var(--crust, #8a6a45); outline-offset: 3px; }"
     },
     {
       "name": "Criteria Chip",
@@ -230,15 +269,15 @@
       "refersTo": "chip-recipe",
       "description": "Small pill listing a group column; removable columns carry an x button that tints error-red on hover.",
       "html": "<span class=\"ds-chip-criteria\">Team<button type=\"button\" class=\"ds-chip-remove\" aria-label=\"Remove column Team\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span>",
-      "css": ".ds-chip-criteria { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 650 0.76rem Inter, system-ui, sans-serif; color: var(--cocoa, #2d251f); } .ds-chip-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; background: transparent; color: var(--kitchen-muted, #6c5b4b); border: 0; border-radius: 50%; cursor: pointer; } .ds-chip-remove:hover { background: rgb(164 59 50 / 0.14); color: #a43b32; } .ds-chip-remove:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+      "css": ".ds-chip-criteria { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #cdb68c); border-radius: 999px; font: 650 0.76rem 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--cocoa, #211a12); } .ds-chip-remove { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; background: transparent; color: var(--kitchen-muted, #6e5c46); border: 0; border-radius: 50%; cursor: pointer; } .ds-chip-remove:hover { background: rgb(164 59 50 / 0.14); color: #a43b32; } .ds-chip-remove:focus-visible { outline: 3px solid var(--crust, #8a6a45); outline-offset: 3px; }"
     },
     {
       "name": "Result Card",
       "kind": "card",
       "refersTo": "card-result",
-      "description": "The shared card anatomy for every result family — mixing bowls, gift circles, coffee tickets, seating tables, speed rounds.",
+      "description": "The shared card anatomy for every result family \u2014 mixing bowls, gift circles, coffee tickets, seating tables, speed rounds.",
       "html": "<div class=\"ds-card-result\"><h4 class=\"ds-card-title\">Team 1</h4><p class=\"ds-card-body\">Alice, Bob, Charlie</p></div>",
-      "css": ".ds-card-result { min-width: 0; padding: 16px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 14px; box-shadow: 0 8px 22px rgb(45 37 31 / 0.07); } .ds-card-title { margin: 0 0 12px; font: 400 0.96rem \"Lilita One\", system-ui, sans-serif; color: var(--cocoa, #2d251f); } .ds-card-body { margin: 0; font: 400 0.84rem Inter, system-ui, sans-serif; color: var(--kitchen-muted, #6c5b4b); }"
+      "css": ".ds-card-result { min-width: 0; padding: 16px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #cdb68c); border-radius: 14px; box-shadow: 0 8px 22px rgb(45 37 31 / 0.07); } .ds-card-title { margin: 0 0 12px; font: 400 0.96rem \"Lilita One\", system-ui, sans-serif; color: var(--cocoa, #211a12); } .ds-card-body { margin: 0; font: 400 0.84rem 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--kitchen-muted, #6e5c46); }"
     },
     {
       "name": "Text Input",
@@ -246,7 +285,7 @@
       "refersTo": "input-field",
       "description": "Bordered text field at 8px radius; never below 1rem text; caret and focus ring from kitchen tokens.",
       "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Type a name and press Enter\" aria-label=\"Add a person by name\">",
-      "css": ".ds-input { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #2d251f); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 8px; font: 400 1rem Inter, system-ui, sans-serif; caret-color: var(--crust, #7a4e2d); } .ds-input::placeholder { color: var(--kitchen-muted, #6c5b4b); opacity: 1; } .ds-input:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+      "css": ".ds-input { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--kitchen-surface, #fffdf7); color: var(--cocoa, #211a12); border: 1px solid var(--kitchen-line, #cdb68c); border-radius: 8px; font: 400 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; caret-color: var(--crust, #8a6a45); } .ds-input::placeholder { color: var(--kitchen-muted, #6e5c46); opacity: 1; } .ds-input:focus-visible { outline: 3px solid var(--crust, #8a6a45); outline-offset: 3px; }"
     },
     {
       "name": "Disclosure Trigger",
@@ -254,24 +293,53 @@
       "refersTo": "card-result",
       "description": "Full-width disclosure row with label, count pill, and rotating chevron; panel opens below a hairline divider.",
       "html": "<button type=\"button\" class=\"ds-disclosure\" aria-expanded=\"false\"><span>Relationship rules</span><span class=\"ds-disclosure-count\">0</span><svg class=\"ds-disclosure-chevron\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
-      "css": ".ds-disclosure { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 4px 0; background: transparent; color: var(--cocoa, #2d251f); border: 0; border-top: 1px solid var(--kitchen-line, #d5c39e); font: 780 0.94rem Inter, system-ui, sans-serif; text-align: start; cursor: pointer; } .ds-disclosure-count { display: inline-grid; place-items: center; min-width: 26px; height: 24px; margin-left: auto; padding: 0 7px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #d5c39e); border-radius: 999px; font: 400 0.72rem Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-disclosure-chevron { flex: 0 0 auto; color: var(--kitchen-muted, #6c5b4b); transition: transform 180ms ease-out; } .ds-disclosure[aria-expanded=\"true\"] .ds-disclosure-chevron { transform: rotate(180deg); } .ds-disclosure:focus-visible { outline: 3px solid var(--crust, #7a4e2d); outline-offset: 3px; }"
+      "css": ".ds-disclosure { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 4px 0; background: transparent; color: var(--cocoa, #211a12); border: 0; border-top: 1px solid var(--kitchen-line, #cdb68c); font: 780 0.94rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-align: start; cursor: pointer; } .ds-disclosure-count { display: inline-grid; place-items: center; min-width: 26px; height: 24px; margin-left: auto; padding: 0 7px; background: var(--kitchen-surface, #fffdf7); border: 1px solid var(--kitchen-line, #cdb68c); border-radius: 999px; font: 400 0.72rem 'Atkinson Hyperlegible', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-disclosure-chevron { flex: 0 0 auto; color: var(--kitchen-muted, #6e5c46); transition: transform 180ms ease-out; } .ds-disclosure[aria-expanded=\"true\"] .ds-disclosure-chevron { transform: rotate(180deg); } .ds-disclosure:focus-visible { outline: 3px solid var(--crust, #8a6a45); outline-offset: 3px; }"
+    },
+    {
+      "name": "Marker Swipe",
+      "kind": "custom",
+      "refersTo": "marker-swipe",
+      "description": "Hand-drawn highlighter streak behind the single key number \u2014 yolk on paper, egg cream on the yolk header.",
+      "html": "<span class=\"ds-marker-swipe\"><svg class=\"ds-marker-swipe__stroke\" viewBox=\"0 0 100 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M3 14 Q 24 5 47 11 T 97 9 L 96 18 Q 72 25 46 18 T 4 20 Z\"/></svg><span class=\"ds-marker-swipe__label\">20 people \u00b7 3 columns</span></span>",
+      "css": ".ds-marker-swipe { position: relative; display: inline-block; white-space: nowrap; } .ds-marker-swipe__stroke { position: absolute; inset: -12% -5%; width: 110%; height: 124%; z-index: 0; pointer-events: none; } .ds-marker-swipe__stroke path { fill: var(--yolk, #ffc531); opacity: 0.5; } .ds-marker-swipe__label { position: relative; z-index: 1; } .ds-marker-swipe--on-yolk .ds-marker-swipe__stroke path { fill: var(--egg, #fbf3df); opacity: 0.7; }"
+    },
+    {
+      "name": "Order Ticket",
+      "kind": "custom",
+      "refersTo": "result-ticket",
+      "description": "Dashed-rule strip under the results heading summarizing the run like a diner order ticket.",
+      "html": "<p class=\"ds-result-ticket\">20 people \u00b7 0 rules \u00b7 4 teams</p>",
+      "css": ".ds-result-ticket { margin: 0.55rem 0 0; padding: 0.4rem 0.15rem; border-top: 1px dashed var(--kitchen-line, #cdb68c); border-bottom: 1px dashed var(--kitchen-line, #cdb68c); color: var(--kitchen-muted, #6e5c46); font: 400 0.72rem 'Space Mono', ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Stirring Pot",
+      "kind": "custom",
+      "refersTo": "stirring-pot",
+      "description": "The live-miniature stir: dots are people, they pour, swirl, and settle into the result's clusters. Snippet shows the settled frame.",
+      "html": "<div class=\"ds-stirring-pot\"><svg viewBox=\"0 0 260 190\" width=\"260\" height=\"190\" aria-hidden=\"true\"><ellipse class=\"ds-pot__shadow\" cx=\"130\" cy=\"165\" rx=\"82\" ry=\"11\"/><path class=\"ds-pot__handle\" d=\"M58 96H34c-12 0-12 18 0 18h27M202 96h24c12 0 12 18 0 18h-27\"/><path class=\"ds-pot__body\" d=\"M55 82h150l-12 66c-2 12-12 20-24 20H91c-12 0-22-8-24-20L55 82Z\"/><ellipse class=\"ds-pot__rim\" cx=\"130\" cy=\"82\" rx=\"75\" ry=\"22\"/><ellipse class=\"ds-pot__contents\" cx=\"130\" cy=\"82\" rx=\"64\" ry=\"15\"/><circle class=\"ds-pot__dot\" cx=\"105\" cy=\"80\" r=\"4.6\" fill=\"#ffc531\"/><circle class=\"ds-pot__dot\" cx=\"118\" cy=\"86\" r=\"4.6\" fill=\"#e8a33d\"/><circle class=\"ds-pot__dot\" cx=\"140\" cy=\"78\" r=\"4.6\" fill=\"#3f7d3a\"/><circle class=\"ds-pot__dot\" cx=\"152\" cy=\"86\" r=\"4.6\" fill=\"#8a6a45\"/><g class=\"ds-pot__spoon\"><path class=\"ds-pot__spoon-handle\" d=\"M188 22 139 91\"/><ellipse class=\"ds-pot__spoon-bowl\" cx=\"132\" cy=\"102\" rx=\"13\" ry=\"20\" transform=\"rotate(35 132 102)\"/></g></svg><p>Stirring the pot\u2026</p></div>",
+      "css": ".ds-stirring-pot { display: flex; flex-direction: column; align-items: center; color: var(--kitchen-muted, #6e5c46); text-align: center; } .ds-pot__shadow { fill: rgb(33 26 18 / 0.16); } .ds-pot__handle { fill: none; stroke: var(--cocoa, #211a12); stroke-width: 10; stroke-linecap: round; } .ds-pot__body { fill: var(--crust, #8a6a45); stroke: var(--cocoa, #211a12); stroke-width: 3; } .ds-pot__rim { fill: var(--cocoa, #211a12); } .ds-pot__contents { fill: var(--kitchen-soft, #f4e9d2); stroke: var(--cocoa, #211a12); stroke-width: 2; } .ds-pot__dot { stroke: var(--cocoa, #211a12); stroke-width: 1; } .ds-pot__spoon-handle { fill: none; stroke: var(--cocoa, #211a12); stroke-width: 12; stroke-linecap: round; } .ds-pot__spoon-bowl { fill: var(--yolk, #ffc531); stroke: var(--cocoa, #211a12); stroke-width: 3; } .ds-stirring-pot p { margin: 1rem 0 0; color: var(--cocoa, #211a12); font: 400 1.4rem 'Lilita One', system-ui, sans-serif; }"
     }
   ],
   "narrative": {
-    "northStar": "A simple, playful scrambled-eggs theme",
-    "overview": "Team Scrambler looks like a friendly kitchen counter, not a corporate dashboard. The whole visual world comes from one idea: cracking eggs and stirring a pot. Yolk yellow marks the action, warm egg tones carry the surfaces, and a chunky display face gives the brand its smile. The mood is simple and playful — never corporate, never sleek-tech.\n\nEvery surface is warm. There is no pure white, no pure black, no cool gray anywhere in the system; even the borders and muted text are tinted from the same toasted palette. Depth is soft and paper-like: hairline warm borders with one low ambient shadow, so cards feel like they rest on the counter rather than float above it.\n\nConfirmed rejections: corporate dashboard aesthetics, cool grays, gradient text, glassmorphism, and decorative blur — none of these exist in the incumbent system and none should be introduced.",
+    "northStar": "A short-order diner, plated in paper and ink",
+    "overview": "Team Scrambler looks like a short-order diner counter, not a corporate dashboard. The whole visual world comes from one idea: you slide an order ticket in, the cook stirs the pot, and your teams come out plated. A saturated yolk sign band marks the action, crisp paper carries the surfaces, deep ink carries the type, and two condiment accents \u2014 ketchup and chive \u2014 handle danger and freshness. The mood is simple, warm, and a little playful \u2014 never corporate, never sleek-tech.\n\nEvery surface is warm paper. There is no pure white, no pure black, no cool gray anywhere in the system; even the borders and muted text are tinted from the same toasted palette. Depth is soft and paper-like: hairline warm borders with one low ambient shadow, so cards feel like they rest on the counter rather than float above it. Two signature paper artifacts carry the identity: a hand-drawn marker swipe behind the key count, and an order-ticket strip that summarizes each result.\n\nConfirmed rejections: corporate dashboard aesthetics, cool grays, gradient text, glassmorphism, and decorative blur \u2014 none of these exist in the incumbent system and none should be introduced.",
     "keyCharacteristics": [
-      "Warm, food-derived palette with zero cool neutrals",
-      "Two type voices: Lilita One for display, Inter for everything else",
+      "Warm, food-derived palette with zero cool neutrals; ketchup and chive as the only saturated accents besides yolk",
+      "Three type voices: Lilita One for display, Atkinson Hyperlegible for body, Space Mono for data labels only",
       "Soft-layered elevation: 1px warm border plus one low ambient shadow",
-      "Pills for small controls, 12–16px radii for cards and panels",
-      "One yolk moment per view: the action and the selection wear yellow",
-      "Motion is brief (160ms ease-out) and fully honors reduced-motion"
+      "Pills for small controls, 12\u201316px radii for cards and panels",
+      "One yolk moment per view: the action and the selection wear yellow; one marker swipe per view",
+      "The stir is a 1.9s live miniature (dots are people, they settle into the result's clusters); all other motion is brief (160ms ease-out) and everything honors reduced-motion"
     ],
     "rules": [
       {
         "name": "The Yolk Rule",
-        "body": "Yolk is reserved for action and selection — the header band, the stir button, the selected chip, the dark-theme focus ring. If everything is yolk, nothing is; one yolk moment per view.",
+        "body": "Yolk is reserved for action and selection \u2014 the header band, the stir button, the selected chip, the dark-theme focus ring. If everything is yolk, nothing is; one yolk moment per view.",
+        "section": "colors"
+      },
+      {
+        "name": "The Marker Rule",
+        "body": "One hand-drawn marker swipe per view, behind the single key number (the header count). On paper surfaces the swipe is yolk; on the yolk header it flips to egg cream so it stays visible. Never stack swipes or use them decoratively.",
         "section": "colors"
       },
       {
@@ -280,28 +348,29 @@
         "section": "colors"
       },
       {
-        "name": "The Two-Voice Rule",
-        "body": "Lilita One speaks only in the brand and headings; Inter carries all body copy, labels, and data. Never set paragraphs or table cells in the display face.",
+        "name": "The Three-Voice Rule",
+        "body": "Lilita One speaks only in the brand and headings; Atkinson carries all body copy, labels, and table cells; Space Mono carries only short numeric data labels. Never set paragraphs in the display face, and never set sentences in the data face.",
         "section": "typography"
       },
       {
         "name": "The Counter Rule",
-        "body": "Depth comes from one soft ambient shadow over a 1px warm border — paper on a counter, not floating glass. Hover states deepen the same shadow slightly; no component stacks multiple shadows or uses colored halos.",
+        "body": "Depth comes from one soft ambient shadow over a 1px warm border \u2014 paper on a counter, not floating glass. Hover states deepen the same shadow slightly; no component stacks multiple shadows or uses colored halos.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do reserve yolk (#f6c945) for the primary action and selected states, with cocoa text on it.",
-      "Do keep every neutral warm — egg, surface, soft, cocoa, and crust tints only.",
-      "Do set display text in Lilita One and body text in Inter, at the observed sizes.",
-      "Do use pills (999px) for small controls and 12–16px radii for cards and panels.",
-      "Do keep transitions at 160ms ease-out (180ms for the chevron) and only under prefers-reduced-motion: no-preference.",
+      "Do reserve yolk (#ffc531) for the primary action and selected states, with cocoa text on it.",
+      "Do keep every neutral warm \u2014 egg, surface, soft, cocoa, and crust tints only.",
+      "Do set display text in Lilita One, body text in Atkinson Hyperlegible, and short numeric labels in Space Mono, at the observed sizes.",
+      "Do use pills (999px) for small controls and 12\u201316px radii for cards and panels.",
+      "Do keep transitions at 160ms ease-out (180ms for the chevron) and only under `prefers-reduced-motion: no-preference`; the stir miniature is the one long, deliberate moment.",
       "Do use the 3px kitchen-focus outline with 3px offset on every focus-visible control."
     ],
     "donts": [
-      "Don't introduce pure gray, pure black, or pure white — every neutral carries warmth.",
-      "Don't set body copy, labels, or table data in Lilita One; it is a display face only.",
-      "Don't add gradients, gradient text, glassmorphism, or decorative blur — none exist in this system.",
+      "Don't introduce pure gray, pure black, or pure white \u2014 every neutral carries warmth.",
+      "Don't set body copy, labels, or table data in Lilita One, or sentences in Space Mono; each voice has exactly one job.",
+      "Don't add gradients, gradient text, glassmorphism, or decorative blur \u2014 none exist in this system.",
+      "Don't stack marker swipes or add a second one to a view; the swipe marks the single key number only.",
       "Don't ship browser-default focus rings, selection colors, or scrollbars; use the kitchen tokens.",
       "Don't animate for users who prefer reduced motion; keep the interface static and remove artificial delays.",
       "Don't stack multiple shadows or use zero-offset colored halos; one ambient shadow per component."

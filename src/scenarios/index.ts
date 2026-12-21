@@ -136,6 +136,30 @@ export function scenarioRunSummary(run: AnyScenarioRun): string {
   }
 }
 
+/**
+ * How many clusters the stir animation should settle into — mirrors the
+ * group structure each scenario produces (teams, tables, pairs, one circle).
+ */
+export function scenarioClusterCount(id: ScenarioId, configs: ScenarioConfigs, peopleCount: number): number {
+  if (peopleCount <= 0) return 0;
+  switch (id) {
+    case "team-balancing": {
+      const config = configs["team-balancing"];
+      return config.mode === "teamCount" ? Math.max(1, Math.floor(config.teamCount)) : Math.max(1, Math.ceil(peopleCount / Math.max(1, config.teamSize)));
+    }
+    case "seating-plan": {
+      const config = configs["seating-plan"];
+      return config.mode === "tableCount" ? Math.max(1, Math.floor(config.tableCount)) : Math.max(1, Math.ceil(peopleCount / Math.max(1, config.tableSize)));
+    }
+    case "secret-santa":
+    case "introduction-chain":
+      return 1;
+    case "coffee-roulette":
+    case "speed-networking":
+      return Math.max(1, Math.ceil(peopleCount / 2));
+  }
+}
+
 export type { ScenarioRun } from "./types.ts";
 export type * from "./types.ts";
 export { teamBalancingScenario };

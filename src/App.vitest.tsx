@@ -39,7 +39,7 @@ describe("App workflow", () => {
     await userEvent.click(screen.getByRole("button", { name: "Office basics" }));
     await userEvent.click(screen.getByRole("button", { name: "Stir & scramble" }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Balanced Teams" })).toHaveFocus());
-    expect(screen.getByText("4 teams", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText(/· 4 teams/)).toBeInTheDocument();
 
     await userEvent.click(screen.getAllByRole("button", { name: "Edit row" })[0]);
     const name = screen.getByRole("textbox", { name: /Name for/i });
@@ -49,7 +49,7 @@ describe("App workflow", () => {
 
     // The result stays visible but stamped stale, and exports pause until the next stir.
     expect(screen.getByText(/Inputs changed — stir again/)).toBeInTheDocument();
-    expect(screen.getByText("4 teams", { exact: true })).toBeInTheDocument();
+    expect(screen.getByText(/· 4 teams/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export CSV" })).toBeDisabled();
   });
 
