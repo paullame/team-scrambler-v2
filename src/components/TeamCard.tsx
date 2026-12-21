@@ -120,7 +120,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
             </h3>
           )}
 
-          <span className="text-xs opacity-40 ms-auto shrink-0">
+          <span className="team-card__count text-xs opacity-40 ms-auto shrink-0">
             {team.members.length} member{team.members.length !== 1 ? "s" : ""}
           </span>
         </div>
@@ -173,7 +173,7 @@ export function TeamCard({ team, index, onRename, onMoveMember, onCycleEmoji, av
                   {Object.entries(m.ratios)
                     .sort(([, a], [, b]) => b - a)
                     .map(([val, ratio]) => (
-                      <span key={val} className="badge badge-ghost badge-sm" title={`${m.counts[val]} / ${team.members.length}`}>
+                      <span key={val} className="team-card__metric-badge badge badge-ghost badge-sm" title={`${m.counts[val]} / ${team.members.length}`}>
                         {val} {Math.round(ratio * 100)}%
                       </span>
                     ))}

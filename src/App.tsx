@@ -3,13 +3,14 @@ import { ChefHat, CookingPot, Download, Image, Moon, Sun, TriangleAlert, Users, 
 import { CriteriaManager } from "./components/CriteriaManager.tsx";
 import { ExampleDatasetPicker } from "./components/ExampleDatasetPicker.tsx";
 import { GroupEntryMethods } from "./components/GroupEntryMethods.tsx";
+import { MarkerSwipe } from "./components/MarkerSwipe.tsx";
 import { PairConstraintEditor } from "./components/PairConstraintEditor.tsx";
 import { PeopleTable } from "./components/PeopleTable.tsx";
 import { PrepDisclosure } from "./components/PrepDisclosure.tsx";
 import { ScenarioPicker } from "./components/ScenarioPicker.tsx";
 import { ScenarioResults } from "./components/ScenarioResults.tsx";
 import { ScenarioSettings } from "./components/ScenarioSettings.tsx";
-import { StirringPot } from "./components/StirringPot.tsx";
+import { StirringPot, STIR_DURATION_MS } from "./components/StirringPot.tsx";
 import { UndoToast } from "./components/UndoToast.tsx";
 import { useAppState } from "./hooks/useAppState.ts";
 import type { ErrorSource, ScramblerError } from "./hooks/useAppState.ts";
@@ -17,7 +18,7 @@ import { useExport } from "./hooks/useExport.ts";
 import { useReducedMotion } from "./hooks/useReducedMotion.ts";
 import { useStirring } from "./hooks/useStirring.ts";
 import { useTheme } from "./hooks/useTheme.ts";
-import { scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
+import { scenarioClusterCount, scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
 
 const errorHeadings: Record<ErrorSource | "stir", string> = {
   csv: "This file needs another look.",
@@ -67,12 +68,13 @@ function App() {
 
   const gridRef = useRef<HTMLDivElement>(null);
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const servingCounterRef = useRef<HTMLElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
   const wasStirringRef = useRef(false);
   const { exportCsv, exportPng, isExportingPng, exportError } = useExport(run, criteria, gridRef);
   const { isDark, toggleTheme } = useTheme();
   const reducedMotion = useReducedMotion();
-  const { isStirring, stir, error: stirError } = useStirring({ onScramble: handleScramble, reducedMotion });
+  const { isStirring, stir, error: stirError } = useStirring({ onScramble: handleScramble, reducedMotion, minimumDuration: STIR_DURATION_MS });
   const activeError: ScramblerError | { source: "stir"; messages: string[] } | null = useMemo(
     () => (stirError ? { source: "stir", messages: [stirError] } : error),
     [stirError, error],
@@ -93,6 +95,17 @@ function App() {
     }
     wasStirringRef.current = isStirring;
   }, [activeError, isStirring, run]);
+
+  // The stir is the show — bring the pot on screen when it starts, unless it is
+  // already fully visible, so the animation never plays off-screen.
+  useEffect(() => {
+    if (!isStirring) return;
+    const el = servingCounterRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+    el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+  }, [isStirring, reducedMotion]);
 
   useEffect(() => {
     if (errorInResults) errorRef.current?.focus();
@@ -133,7 +146,9 @@ function App() {
           </div>
           <div className="app-header__actions">
             <span className="dataset-summary">
-              {people.length} {people.length === 1 ? "person" : "people"} · {criteria.length} {criteria.length === 1 ? "column" : "columns"}
+              <MarkerSwipe>
+                {people.length} {people.length === 1 ? "person" : "people"} · {criteria.length} {criteria.length === 1 ? "column" : "columns"}
+              </MarkerSwipe>
             </span>
             <button
               type="button"
@@ -267,7 +282,7 @@ function App() {
             </div>
           </div>
 
-          <section className="serving-counter" aria-labelledby="results-heading" aria-busy={isStirring}>
+          <section className="serving-counter" aria-labelledby="results-heading" aria-busy={isStirring} ref={servingCounterRef}>
             <div className="workspace-heading serving-counter__heading">
               <span className="workspace-heading__icon" aria-hidden="true">
                 <ChefHat className="size-5" />
@@ -276,7 +291,11 @@ function App() {
                 <h2 id="results-heading" ref={resultsHeadingRef} tabIndex={-1}>
                   {scenarioLabel}
                 </h2>
-                <p>{run ? scenarioRunSummary(run) : "Your result will be served here."}</p>
+                <p className={run ? "result-ticket" : undefined}>
+                  {run
+                    ? `${people.length} ${people.length === 1 ? "person" : "people"} · ${constraints.length} ${constraints.length === 1 ? "rule" : "rules"} · ${scenarioRunSummary(run)}`
+                    : "Your result will be served here."}
+                </p>
               </div>
               <div className="export-actions" role="group" aria-label="Export result">
                 <button type="button" className="btn btn-outline btn-sm gap-2" onClick={exportCsv} disabled={!run || isStirring || runStale}>
@@ -305,7 +324,11 @@ function App() {
 
             <div className="serving-counter__content">
               {isStirring ? (
-                <StirringPot reducedMotion={reducedMotion} />
+                <StirringPot
+                  reducedMotion={reducedMotion}
+                  peopleCount={people.length}
+                  clusterCount={scenarioClusterCount(activeScenario, configs, people.length)}
+                />
               ) : run ? (
                 <div ref={gridRef} className="result-export-root">
                   <ScenarioResults run={run} onRename={handleRename} onMoveMember={handleMoveMember} onCycleEmoji={handleCycleEmoji} />
