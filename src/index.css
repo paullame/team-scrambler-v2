@@ -1240,21 +1240,10 @@
 .mixing-bowl {
   position: relative;
   min-inline-size: 0;
-  padding-top: 0.55rem;
   background: var(--kitchen-surface);
   border: 1px solid var(--kitchen-line);
   border-radius: 16px;
   box-shadow: var(--card-shadow);
-}
-
-.mixing-bowl::before {
-  content: "";
-  display: block;
-  block-size: 10px;
-  margin: 0 0.9rem -5px;
-  background: var(--kitchen-soft);
-  border: 1px solid var(--kitchen-line);
-  border-radius: 50%;
 }
 
 .mixing-bowl--drag-over {
@@ -1686,7 +1675,7 @@
   font-size: 0.76rem;
 }
 
-.stirring-pot {
+.stirring-tokens {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1697,61 +1686,58 @@
   text-align: center;
 }
 
-.stirring-pot__drawing {
-  inline-size: min(340px, 88%);
+.stirring-tokens__stage {
+  inline-size: min(520px, 100%);
   block-size: auto;
-  overflow: visible;
 }
 
-.stirring-pot__shadow {
-  fill: rgb(33 26 18 / 0.16);
-}
-
-.stirring-pot__handle {
+.stirring-tokens__bowl {
   fill: none;
-  stroke: var(--cocoa);
-  stroke-width: 10;
+  stroke: var(--kitchen-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.stirring-tokens__trail {
+  fill: none;
+  stroke: var(--yolk);
+  stroke-width: 3.5;
   stroke-linecap: round;
 }
 
-.stirring-pot__body {
-  fill: var(--crust);
-  stroke: var(--cocoa);
-  stroke-width: 3;
-}
-
-.stirring-pot__rim {
-  fill: var(--cocoa);
-  stroke: var(--cocoa);
-  stroke-width: 3;
-}
-
-.stirring-pot__contents {
-  fill: var(--kitchen-soft);
-  stroke: var(--cocoa);
-  stroke-width: 2;
-}
-
-.stirring-pot__spoon {
-  transform-box: view-box;
-  transform-origin: 130px 82px;
-  transform: rotate(-12deg);
-}
-
-.stirring-pot__spoon-handle {
+.stirring-tokens__cluster-ring {
   fill: none;
-  stroke: var(--cocoa);
-  stroke-width: 12;
-  stroke-linecap: round;
+  stroke: var(--crust);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
 }
 
-.stirring-pot__spoon-bowl {
-  fill: var(--yolk);
-  stroke: var(--cocoa);
-  stroke-width: 3;
+.stirring-tokens__cluster-label {
+  fill: var(--kitchen-muted);
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
-.stirring-pot p {
+.stirring-tokens__token circle {
+  fill: var(--kitchen-surface);
+  stroke: var(--kitchen-line);
+  stroke-width: 1;
+}
+
+.stirring-tokens__token--overflow circle {
+  stroke-dasharray: 3 3;
+}
+
+.stirring-tokens__token text {
+  fill: var(--kitchen-ink);
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.stirring-tokens p {
   margin: 1rem 0 0.25rem;
   color: var(--kitchen-ink);
   font-family: var(--font-display);
@@ -1759,7 +1745,7 @@
   font-weight: 400;
 }
 
-.stirring-pot > span {
+.stirring-tokens > span {
   font-size: 0.78rem;
 }
 
@@ -2002,10 +1988,4 @@
 .app-header .marker-swipe .marker-swipe__stroke path {
   fill: var(--egg);
   opacity: 0.7;
-}
-
-/* Live-miniature stir: ingredient dots driven per-frame from StirringPot. */
-.stirring-pot__dot {
-  stroke: var(--cocoa);
-  stroke-width: 1;
 }

@@ -10,7 +10,7 @@ import { PrepDisclosure } from "./components/PrepDisclosure.tsx";
 import { ScenarioPicker } from "./components/ScenarioPicker.tsx";
 import { ScenarioResults } from "./components/ScenarioResults.tsx";
 import { ScenarioSettings } from "./components/ScenarioSettings.tsx";
-import { StirringPot, STIR_DURATION_MS } from "./components/StirringPot.tsx";
+import { StirringTokens, STIR_DURATION_MS } from "./components/StirringTokens.tsx";
 import { UndoToast } from "./components/UndoToast.tsx";
 import { useAppState } from "./hooks/useAppState.ts";
 import type { ErrorSource, ScramblerError } from "./hooks/useAppState.ts";
@@ -18,7 +18,7 @@ import { useExport } from "./hooks/useExport.ts";
 import { useReducedMotion } from "./hooks/useReducedMotion.ts";
 import { useStirring } from "./hooks/useStirring.ts";
 import { useTheme } from "./hooks/useTheme.ts";
-import { scenarioClusterCount, scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
+import { scenarioClusterCount, scenarioClusterNoun, scenarioRunSummary, scenarioSemantics } from "./scenarios/index.ts";
 
 const errorHeadings: Record<ErrorSource | "stir", string> = {
   csv: "This file needs another look.",
@@ -324,10 +324,11 @@ function App() {
 
             <div className="serving-counter__content">
               {isStirring ? (
-                <StirringPot
+                <StirringTokens
                   reducedMotion={reducedMotion}
-                  peopleCount={people.length}
+                  names={people.map((person) => person.displayName)}
                   clusterCount={scenarioClusterCount(activeScenario, configs, people.length)}
+                  clusterNoun={scenarioClusterNoun(activeScenario)}
                 />
               ) : run ? (
                 <div ref={gridRef} className="result-export-root">

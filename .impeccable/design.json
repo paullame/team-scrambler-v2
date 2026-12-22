@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T23:07:01Z",
+  "generatedAt": "2026-12-22T16:28:24Z",
   "title": "Design System: Team Scrambler",
   "extensions": {
     "colorMeta": {
@@ -219,8 +219,8 @@
       },
       {
         "name": "stir-miniature",
-        "value": "1900ms rAF timeline",
-        "purpose": "The live-miniature stir \u2014 pour, swirl, settle into clusters; reduced-motion renders the static settled frame with no artificial delay."
+        "value": "2400ms rAF timeline",
+        "purpose": "The live-miniature stir \u2014 deal, swirl on yolk trails, settle into labeled clusters, ~600ms hold; reduced-motion renders the static settled frame with no artificial delay."
       }
     ],
     "breakpoints": [
@@ -312,12 +312,12 @@
       "css": ".ds-result-ticket { margin: 0.55rem 0 0; padding: 0.4rem 0.15rem; border-top: 1px dashed var(--kitchen-line, #cdb68c); border-bottom: 1px dashed var(--kitchen-line, #cdb68c); color: var(--kitchen-muted, #6e5c46); font: 400 0.72rem 'Space Mono', ui-monospace, monospace; letter-spacing: 0.06em; text-transform: uppercase; }"
     },
     {
-      "name": "Stirring Pot",
+      "name": "Stirring Tokens",
       "kind": "custom",
-      "refersTo": "stirring-pot",
-      "description": "The live-miniature stir: dots are people, they pour, swirl, and settle into the result's clusters. Snippet shows the settled frame.",
-      "html": "<div class=\"ds-stirring-pot\"><svg viewBox=\"0 0 260 190\" width=\"260\" height=\"190\" aria-hidden=\"true\"><ellipse class=\"ds-pot__shadow\" cx=\"130\" cy=\"165\" rx=\"82\" ry=\"11\"/><path class=\"ds-pot__handle\" d=\"M58 96H34c-12 0-12 18 0 18h27M202 96h24c12 0 12 18 0 18h-27\"/><path class=\"ds-pot__body\" d=\"M55 82h150l-12 66c-2 12-12 20-24 20H91c-12 0-22-8-24-20L55 82Z\"/><ellipse class=\"ds-pot__rim\" cx=\"130\" cy=\"82\" rx=\"75\" ry=\"22\"/><ellipse class=\"ds-pot__contents\" cx=\"130\" cy=\"82\" rx=\"64\" ry=\"15\"/><circle class=\"ds-pot__dot\" cx=\"105\" cy=\"80\" r=\"4.6\" fill=\"#ffc531\"/><circle class=\"ds-pot__dot\" cx=\"118\" cy=\"86\" r=\"4.6\" fill=\"#e8a33d\"/><circle class=\"ds-pot__dot\" cx=\"140\" cy=\"78\" r=\"4.6\" fill=\"#3f7d3a\"/><circle class=\"ds-pot__dot\" cx=\"152\" cy=\"86\" r=\"4.6\" fill=\"#8a6a45\"/><g class=\"ds-pot__spoon\"><path class=\"ds-pot__spoon-handle\" d=\"M188 22 139 91\"/><ellipse class=\"ds-pot__spoon-bowl\" cx=\"132\" cy=\"102\" rx=\"13\" ry=\"20\" transform=\"rotate(35 132 102)\"/></g></svg><p>Stirring the pot\u2026</p></div>",
-      "css": ".ds-stirring-pot { display: flex; flex-direction: column; align-items: center; color: var(--kitchen-muted, #6e5c46); text-align: center; } .ds-pot__shadow { fill: rgb(33 26 18 / 0.16); } .ds-pot__handle { fill: none; stroke: var(--cocoa, #211a12); stroke-width: 10; stroke-linecap: round; } .ds-pot__body { fill: var(--crust, #8a6a45); stroke: var(--cocoa, #211a12); stroke-width: 3; } .ds-pot__rim { fill: var(--cocoa, #211a12); } .ds-pot__contents { fill: var(--kitchen-soft, #f4e9d2); stroke: var(--cocoa, #211a12); stroke-width: 2; } .ds-pot__dot { stroke: var(--cocoa, #211a12); stroke-width: 1; } .ds-pot__spoon-handle { fill: none; stroke: var(--cocoa, #211a12); stroke-width: 12; stroke-linecap: round; } .ds-pot__spoon-bowl { fill: var(--yolk, #ffc531); stroke: var(--cocoa, #211a12); stroke-width: 3; } .ds-stirring-pot p { margin: 1rem 0 0; color: var(--cocoa, #211a12); font: 400 1.4rem 'Lilita One', system-ui, sans-serif; }"
+      "refersTo": "stirring-tokens",
+      "description": "The live-miniature stir: paper tokens with real initials deal in, swirl on yolk-trailed orbits, and settle into labeled clusters. Snippet shows the settled frame.",
+      "html": "<div class=\"ds-stirring-tokens\"><svg viewBox=\"0 0 560 400\" width=\"520\" height=\"371\" aria-hidden=\"true\"><circle class=\"ds-tokens__bowl\" cx=\"280\" cy=\"200\" r=\"158\"/><circle class=\"ds-tokens__cluster-ring\" cx=\"280\" cy=\"108\" r=\"40\"/><text class=\"ds-tokens__cluster-label\" x=\"280\" y=\"56\" dy=\".35em\" text-anchor=\"middle\">TEAM 1</text><g class=\"ds-tokens__token\" transform=\"translate(280 92) scale(0.81)\"><circle r=\"16\"/><text dy=\".35em\" text-anchor=\"middle\">AM</text></g><g class=\"ds-tokens__token\" transform=\"translate(306 108) scale(0.81)\"><circle r=\"16\"/><text dy=\".35em\" text-anchor=\"middle\">BD</text></g><g class=\"ds-tokens__token\" transform=\"translate(280 124) scale(0.81)\"><circle r=\"16\"/><text dy=\".35em\" text-anchor=\"middle\">CD</text></g><g class=\"ds-tokens__token\" transform=\"translate(254 108) scale(0.81)\"><circle r=\"16\"/><text dy=\".35em\" text-anchor=\"middle\">DL</text></g></svg><p>Stirring the pot\u2026</p></div>",
+      "css": ".ds-stirring-tokens { display: flex; flex-direction: column; align-items: center; color: var(--kitchen-muted, #6e5c46); text-align: center; } .ds-tokens__bowl { fill: none; stroke: var(--kitchen-line, #cdb68c); stroke-width: 1.5; stroke-dasharray: 5 5; } .ds-tokens__cluster-ring { fill: none; stroke: var(--crust, #8a6a45); stroke-width: 1.2; stroke-dasharray: 4 3; } .ds-tokens__cluster-label { fill: var(--kitchen-muted, #6e5c46); font: 700 10px 'Space Mono', monospace; letter-spacing: 2px; } .ds-tokens__token circle { fill: var(--kitchen-surface, #fffdf7); stroke: var(--kitchen-line, #cdb68c); stroke-width: 1; } .ds-tokens__token text { fill: var(--kitchen-ink, #211a12); font: 700 9.5px 'Space Mono', monospace; } .ds-stirring-tokens p { margin: 1rem 0 0; color: var(--kitchen-ink, #211a12); font: 400 1.4rem 'Lilita One', system-ui, sans-serif; }"
     }
   ],
   "narrative": {
@@ -329,7 +329,7 @@
       "Soft-layered elevation: 1px warm border plus one low ambient shadow",
       "Pills for small controls, 12\u201316px radii for cards and panels",
       "One yolk moment per view: the action and the selection wear yellow; one marker swipe per view",
-      "The stir is a 1.9s live miniature (dots are people, they settle into the result's clusters); all other motion is brief (160ms ease-out) and everything honors reduced-motion"
+      "The stir is a 2.4s live miniature (paper tokens with real initials swirl on yolk trails, then settle into the result's labeled clusters); all other motion is brief (160ms ease-out) and everything honors reduced-motion"
     ],
     "rules": [
       {

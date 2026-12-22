@@ -160,6 +160,22 @@ export function scenarioClusterCount(id: ScenarioId, configs: ScenarioConfigs, p
   }
 }
 
+/** Noun for the stir animation's cluster labels — mirrors what each scenario calls its groups. */
+export function scenarioClusterNoun(id: ScenarioId): string {
+  switch (id) {
+    case "team-balancing":
+      return "Team";
+    case "seating-plan":
+      return "Table";
+    case "coffee-roulette":
+    case "speed-networking":
+      return "Pair";
+    case "secret-santa":
+    case "introduction-chain":
+      return "Circle";
+  }
+}
+
 export type { ScenarioRun } from "./types.ts";
 export type * from "./types.ts";
 export { teamBalancingScenario };
