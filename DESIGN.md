@@ -63,10 +63,10 @@ components:
     borderColor: "{colors.kitchen-line}"
     textColor: "{colors.kitchen-muted}"
     dashed: true
-  stirring-pot:
-    backgroundColor: "{colors.crust}"
-    outlineColor: "{colors.cocoa}"
-    contentsColor: "{colors.kitchen-soft}"
+  stirring-tokens:
+    backgroundColor: "{colors.kitchen-surface}"
+    outlineColor: "{colors.kitchen-line}"
+    accentColor: "{colors.yolk}"
 ---
 
 # Design System: Team Scrambler
@@ -86,7 +86,7 @@ Confirmed rejections: corporate dashboard aesthetics, cool grays, gradient text,
 - Soft-layered elevation: 1px warm border plus one low ambient shadow
 - Pills for small controls, 12–16px radii for cards and panels
 - One yolk moment per view: the action and the selection wear yellow; one marker swipe per view
-- The stir is a 1.9s live miniature (dots are people, they settle into the result's clusters); all other motion is brief (160ms ease-out) and everything honors reduced-motion
+- The stir is a 2.4s live miniature (paper tokens with real initials swirl on yolk trails, then settle into the result's labeled clusters); all other motion is brief (160ms ease-out) and everything honors reduced-motion
 
 ## Colors
 A short-order diner palette: one saturated yolk accent over paper cream, toast, and cocoa neutrals, with ketchup red for destructive notes and chive green for positive ones.
@@ -158,7 +158,7 @@ A four-step radius scale keeps the system soft but disciplined: 8px for fields a
 ## Components
 **Stir button (signature).** The one big yolk moment: full-width, 54px tall, 12px radius, 1px cocoa border, cocoa text on yolk with a cooking-pot icon, resting shadow that deepens on hover, disabled at 58% opacity with no shadow. Label names the action ("Stir & scramble").
 
-**Stirring pot (live miniature).** While a stir runs, the results panel shows a pot where each dot is a person (capped at 24 for legibility): ingredients pour in staggered, swirl with orbit and depth scaling, then settle into clusters matching the scenario's group count (teams, tables, pairs, one circle). The 1.9s timeline is rAF-driven with deterministic per-dot randomness; the spoon rotates inline. Reduced-motion users get the static settled frame and no artificial delay. Copy: "Stirring the pot…" in Lilita One with a quiet subline.
+**Stirring tokens (live miniature).** While a stir runs, the results panel shows a top-down mixing bowl: each person is a paper token with their two-letter monogram in Space Mono (capped at 20, with a dashed "+N" overflow token). Tokens deal in staggered, swirl on three orbit rings with yolk arc trails, then settle into clusters matching the scenario's group count — labeled dashed rings for teams, tables, and pairs (labels hide for one circle or dense layouts), phyllotaxis packing for large groups. The 2.4s timeline is rAF-driven with deterministic per-token randomness and ends on a ~600ms hold of the settled clusters. Reduced-motion users get the static settled frame and no artificial delay. Copy: "Stirring the pot…" in Lilita One with a quiet subline.
 
 **Marker swipe.** An SVG highlighter streak with a wobbly hand-drawn path behind the header count — the app's one marker moment per view. Yolk at 50% opacity on paper surfaces; egg cream at 70% on the yolk header (38% yolk in the dark theme off-header). Ink text always sits above the stroke.
 
@@ -168,7 +168,7 @@ A four-step radius scale keeps the system soft but disciplined: 8px for fields a
 
 **Criteria chips.** Smaller pills listing the group's columns; the fixed Name chip wears a dashed border, removable columns carry an 18–22px × button that tints ketchup-red on hover (32px on coarse pointers).
 
-**Result cards.** The card family — mixing bowls, gift circles, coffee tickets, seating tables, speed rounds — shares one anatomy: kitchen-surface fill, 1px line border, 14px radius, card ambient shadow, 16px padding. Mixing bowls add a signature cracked-egg rim (a 10px ellipse peeking above the card). Team counts and metric badges are set in Space Mono.
+**Result cards.** The card family — mixing bowls, gift circles, coffee tickets, seating tables, speed rounds — shares one anatomy: kitchen-surface fill, 1px line border, 14px radius, card ambient shadow, 16px padding. Team counts and metric badges are set in Space Mono.
 
 **Inputs and quick-add.** daisyUI bordered inputs at 8px radius, never below 1rem text; the quick-add bar pairs a flexible name input with Add and Paste list buttons, and Enter submits.
 
